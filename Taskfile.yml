@@ -1,0 +1,27 @@
+# https://taskfile.dev
+
+version: '3'
+
+vars:
+  GREETING: Hello, World!
+
+tasks:
+  default:
+    cmd: "task --list"
+    silent: true
+  
+  build:
+    cmd: "cargo build"
+    silent: true
+
+  run:
+    cmd: "cargo run"
+    silent: true
+
+  test:
+    cmd: "cargo test"
+    silent: true
+  
+  test:acceptance:
+    cmd: "cargo test --test acceptance"
+    silent: true
