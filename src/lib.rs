@@ -28,6 +28,10 @@ pub mod warnings;
 pub mod converter;
 pub mod error;
 
+// WebAssembly bindings (optional, enabled with "wasm" feature)
+#[cfg(feature = "wasm")]
+pub mod wasm;
+
 // Re-exports for convenience
 pub use error::{OtoError, Result};
 pub use formats::Format;

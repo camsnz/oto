@@ -8,6 +8,7 @@ A versatile CLI tool and library for converting between YAML, JSON, and XML form
 - 🏗️ **Library interface** - Use OTO as a Rust library in your projects
 - 🎯 **Modular architecture** - Clean, maintainable codebase with subcommands
 - 🌍 **Cross-platform** - Prebuilt binaries for Linux, Windows, and macOS
+- 🌐 **WebAssembly** - Run in browsers and Node.js via npm
 
 ## Installation
 
@@ -29,6 +30,20 @@ cargo install oto
 # Or install from local source
 cargo install --path .
 ```
+
+### WebAssembly (npm)
+
+```bash
+# Install from npm (once published)
+npm install oto-wasm
+
+# Or build from source
+npm run build         # For bundlers
+npm run build:web     # For browsers
+npm run build:node    # For Node.js
+```
+
+See [doc/WASM.md](doc/WASM.md) for detailed WebAssembly usage and examples.
 
 ## Quick Start
 

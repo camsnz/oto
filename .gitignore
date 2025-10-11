@@ -23,3 +23,11 @@ tests/output/
 !docs/**/*.llm
 
 tmp/
+
+# WebAssembly / npm
+/pkg/
+/pkg-web/
+/pkg-node/
+/node_modules/
+package-lock.json
+dist/

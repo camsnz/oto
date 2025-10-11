@@ -61,7 +61,7 @@ impl fmt::Display for Warning {
 /// Collects warnings during conversion
 #[derive(Debug, Default, Clone)]
 pub struct WarningCollector {
-    warnings: Vec<Warning>,
+    pub warnings: Vec<Warning>,
 }
 
 impl WarningCollector {
