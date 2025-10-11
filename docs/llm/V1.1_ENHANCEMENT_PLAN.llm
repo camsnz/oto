@@ -1,0 +1,310 @@
+# oto v1.1 Enhancement Plan - LLM Notes
+
+**Date**: 2025-10-11  
+**Version**: 1.1.0  
+**Status**: Planning → Implementation
+
+## Overview
+
+Major enhancement to add:
+1. JSON with comments support (JSON5/JSONC)
+2. Comment preservation across formats
+3. Type attributes in XML for accurate round-trips
+4. Structured array/list mapping in XML
+
+## Requirements Created
+
+- **REQ-002**: JSON Comments Support
+- **REQ-003**: XML Type Attributes  
+- **REQ-004**: XML Array/List Mapping
+
+## Implementation Strategy
+
+### Phase 1: Dependencies & Structure
+1. Add `json5` crate for comment support
+2. Add `quick-xml` with full features for better XML handling
+3. Consider intermediate representation (IR) to preserve comments
+
+### Phase 2: Comment Support
+1. Parse JSON5 with comments
+2. Store comments in IR alongside data
+3. Emit comments in output format
+4. Handle comment mapping between formats
+
+### Phase 3: XML Type Attributes
+1. Add type detection for JSON/YAML values
+2. Generate `type="num|str|bool|null"` attributes
+3. Parse XML with type attributes
+4. Fall back to content-based parsing when no type
+
+### Phase 4: XML Array Mapping
+1. Detect homogeneous vs heterogeneous arrays
+2. Generate proper XML structure:
+   - Homogeneous: `list="true" type="<type>"`
+   - Heterogeneous: `type="list"` with `t="n|s|b|x"` per item
+3. Use `<i>` elements for array items
+4. Parse arrays from XML with multiple strategies
+
+### Phase 5: Testing
+1. Unit tests for new functions
+2. Acceptance tests for each requirement
+3. Round-trip tests with new features
+4. Performance tests for large datasets
+
+### Phase 6: Documentation
+1. Update README with new capabilities
+2. Update EXAMPLES.md with comment and type examples
+3. Create migration guide if breaking changes
+4. Update AGENTS if testing approach changes
+
+## Technical Decisions
+
+### Comment Representation
+
+**Option A: Custom IR with comments**
+```rust
+struct Node {
+    value: Value,
+    leading_comment: Option<String>,
+    trailing_comment: Option<String>,
+}
+```
+
+**Option B: Embedded in Value (using serde extensions)**
+- Pros: Works with existing serde ecosystem
+- Cons: More complex, may not preserve exact comment positions
+
+**Decision**: Start with Option A for clarity
+
+### XML Library Choice
+
+**Current**: `serde-xml-rs`  
+**Consideration**: Switch to `quick-xml` with manual serialization
+- More control over attributes
+- Better error handling
+- Can preserve element order
+
+**Decision**: Refactor to use `quick-xml` directly with custom ser/de
+
+### Array Detection Strategy
+
+For parsing XML → JSON/YAML:
+1. Check for `list="true"` or `type="list"`
+2. Check if all children are `<i>` elements
+3. Check parent's `type` attribute for element type
+4. Fall back to mixed-type array if uncertain
+
+### Type Shorthand Mapping
+
+```rust
+const TYPE_SHORTHAND: &[(&str, &str)] = &[
+    ("n", "num"),
+    ("s", "str"),
+    ("b", "bool"),
+    ("x", "null"),
+    ("o", "obj"),
+    ("l", "list"),
+];
+```
+
+## Breaking Changes
+
+### XML Format (Major Change)
+
+**Old format** (v1.0):
+```xml
+<root>
+  <name>Alice</name>
+  <age>30</age>
+</root>
+```
+
+**New format** (v1.1):
+```xml
+<root>
+  <name type="str">Alice</name>
+  <age type="num">30</age>
+</root>
+```
+
+**Impact**: XML files from v1.0 still parse correctly (types inferred from content)
+
+**Migration**: No action required, but regenerating XML files will add types
+
+### Array Format (Major Change)
+
+**Old format** (v1.0):
+```xml
+<users>
+  <id>1</id>
+  <username>alice</username>
+</users>
+<users>
+  <id>2</id>
+  <username>bob</username>
+</users>
+```
+
+**New format** (v1.1):
+```xml
+<users list="true" type="obj">
+  <i>
+    <id type="num">1</id>
+    <username type="str">alice</username>
+  </i>
+  <i>
+    <id type="num">2</id>
+    <username type="str">bob</username>
+  </i>
+</users>
+```
+
+**Impact**: Significant change to array representation
+
+**Migration**: Old XML files need conversion or manual update
+
+## Implementation Roadmap
+
+### Week 1: Foundation
+- [x] Create requirement documents (REQ-002, REQ-003, REQ-004)
+- [ ] Update Cargo.toml with dependencies
+- [ ] Design intermediate representation
+- [ ] Refactor main.rs for extensibility
+
+### Week 2: Core Features
+- [ ] Implement JSON5 comment parsing
+- [ ] Implement comment preservation
+- [ ] Implement XML type attributes (ser/de)
+- [ ] Update existing tests to pass
+
+### Week 3: Array Support
+- [ ] Implement array detection
+- [ ] Implement XML array serialization
+- [ ] Implement XML array deserialization
+- [ ] Handle nested arrays
+
+### Week 4: Testing & Documentation
+- [ ] Add comprehensive acceptance tests
+- [ ] Add unit tests for new functions
+- [ ] Update all documentation
+- [ ] Performance testing
+- [ ] Create migration guide
+
+## Test Plan
+
+### Unit Tests (New)
+
+```rust
+#[cfg(test)]
+mod xml_types {
+    #[test]
+    fn test_detect_value_type() { ... }
+    
+    #[test]
+    fn test_serialize_with_type_attr() { ... }
+    
+    #[test]
+    fn test_parse_type_attribute() { ... }
+}
+
+#[cfg(test)]
+mod arrays {
+    #[test]
+    fn test_is_homogeneous_array() { ... }
+    
+    #[test]
+    fn test_serialize_array_homogeneous() { ... }
+    
+    #[test]
+    fn test_serialize_array_mixed() { ... }
+}
+
+#[cfg(test)]
+mod comments {
+    #[test]
+    fn test_parse_json5_with_comments() { ... }
+    
+    #[test]
+    fn test_preserve_comment_position() { ... }
+}
+```
+
+### Acceptance Tests (New)
+
+```rust
+// tests/v1_1_features_tests.rs
+
+#[test]
+fn test_json5_comments_to_yaml() { ... }
+
+#[test]
+fn test_xml_type_attributes_roundtrip() { ... }
+
+#[test]
+fn test_homogeneous_array_to_xml() { ... }
+
+#[test]
+fn test_mixed_array_to_xml() { ... }
+
+#[test]
+fn test_nested_arrays_to_xml() { ... }
+```
+
+## Risks & Mitigation
+
+### Risk 1: Breaking Changes
+**Impact**: Users' existing XML files may not parse correctly  
+**Mitigation**: 
+- Maintain backward compatibility for parsing
+- Provide migration tool
+- Clear documentation of changes
+- Version the format (add `version="1.1"` to root?)
+
+### Risk 2: Comment Position Ambiguity
+**Impact**: Comments may not map perfectly between formats  
+**Mitigation**:
+- Document comment mapping rules clearly
+- Best-effort preservation
+- Test common comment positions
+
+### Risk 3: Performance Degradation
+**Impact**: New features may slow down conversions  
+**Mitigation**:
+- Benchmark before/after
+- Optimize hot paths
+- Consider optional features (`--no-comments`, `--simple-xml`)
+
+### Risk 4: Complexity Increase
+**Impact**: Codebase becomes harder to maintain  
+**Mitigation**:
+- Modularize code into separate files
+- Comprehensive unit tests
+- Clear documentation
+- Follow AGENTS guidelines
+
+## Success Metrics
+
+- [ ] All 29 existing tests still pass
+- [ ] 20+ new tests for v1.1 features
+- [ ] JSON5 comments parse correctly
+- [ ] XML with type attributes round-trips accurately
+- [ ] Arrays map to structured XML and back
+- [ ] Documentation complete and clear
+- [ ] No performance regression > 10%
+
+## Next Steps
+
+1. Update Cargo.toml with new dependencies
+2. Create modular file structure (src/xml/, src/json5/, src/comments/)
+3. Implement XML type attributes first (simpler, no comments needed)
+4. Add tests incrementally
+5. Then tackle array mapping
+6. Finally add comment support
+
+## References
+
+- json5 crate: https://docs.rs/json5/
+- quick-xml: https://docs.rs/quick-xml/
+- AGENTS file: Development guidelines
+- REQ-002, REQ-003, REQ-004: Requirement specifications
+

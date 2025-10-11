@@ -1,0 +1,89 @@
+# JSON Comments Support
+
+**ID**: REQ-002  
+**Status**: Planned  
+**Priority**: High  
+**Version**: 1.1.0
+
+## Description
+
+Support permissive JSON that allows comments (JSON5/JSONC style). Comments should be preserved and mapped when converting between formats.
+
+## Rationale
+
+- Configuration files often need comments for documentation
+- JSON5 and JSONC are widely used in practice
+- Comments provide essential context for data
+
+## Acceptance Criteria
+
+### JSON Comment Support
+- ✅ Single-line comments: `// comment`
+- ✅ Multi-line comments: `/* comment */`
+- ✅ Comments can appear anywhere whitespace is valid
+
+### Comment Mapping
+- JSON comments → YAML comments
+- YAML comments → JSON comments (as `//`)
+- JSON/YAML comments → XML comments (`<!-- -->`)
+- XML comments → JSON/YAML comments
+
+### Examples
+
+**JSON with comments**:
+```json
+{
+  // User configuration
+  "name": "Alice",
+  /* Multi-line
+     comment */
+  "age": 30
+}
+```
+
+**YAML output**:
+```yaml
+# User configuration
+name: Alice
+# Multi-line
+# comment
+age: 30
+```
+
+**XML output**:
+```xml
+<!-- User configuration -->
+<root>
+  <name>Alice</name>
+  <!-- Multi-line
+       comment -->
+  <age type="num">30</age>
+</root>
+```
+
+## Implementation
+
+### Library
+Use `json5` crate for parsing JSON with comments:
+```toml
+json5 = "0.4"
+```
+
+### Comment Preservation
+- Parse with comment tokens preserved
+- Store comments in intermediate representation
+- Emit comments in output format
+
+## Test Coverage
+
+- Parse JSON with single-line comments
+- Parse JSON with multi-line comments
+- Round-trip: JSON → YAML → JSON preserves comments
+- Round-trip: YAML → XML → YAML preserves comments
+- Comments in various positions (before keys, after values, etc.)
+
+## Related Requirements
+
+- REQ-003: Type Attributes for XML
+- REQ-004: Array/List Mapping
+

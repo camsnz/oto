@@ -5,6 +5,8 @@ use std::fs;
 use std::io::{self, Read, Write};
 use std::path::PathBuf;
 
+mod xml;
+
 #[derive(Parser, Debug)]
 #[command(name = "oto")]
 #[command(about = "One To One - Convert between YAML, JSON, and XML formats", long_about = None)]
@@ -145,8 +147,9 @@ fn parse_input(data: &str, format: Format) -> Result<Value> {
             serde_yaml::from_str(data).context("Failed to parse YAML input")
         }
         Format::Xml => {
-            // XML parsing using serde-xml-rs which handles JSON-like structures better
-            serde_xml_rs::from_str(data).context("Failed to parse XML input")
+            // XML parsing with type attribute support
+            xml::deserialize_from_xml(data)
+                .context("Failed to parse XML input")
         }
     }
 }
@@ -165,22 +168,9 @@ fn format_output(value: &Value, format: Format, pretty: bool) -> Result<String> 
             serde_yaml::to_string(value).context("Failed to serialize to YAML")
         }
         Format::Xml => {
-            // For XML output, we need to ensure there's a root element
-            // If the value is an object with a single key, use it as-is
-            // Otherwise, wrap it in a <root> element
-            let wrapped_value = match value {
-                Value::Object(map) if map.len() == 1 => value.clone(),
-                _ => {
-                    let mut root = serde_json::Map::new();
-                    root.insert("root".to_string(), value.clone());
-                    Value::Object(root)
-                }
-            };
-
-            let output = serde_xml_rs::to_string(&wrapped_value)
-                .context("Failed to serialize to XML")?;
-
-            Ok(output)
+            // Use custom XML serializer with type attributes and proper array handling
+            xml::serialize_to_xml(value, None)
+                .context("Failed to serialize to XML")
         }
     }
 }

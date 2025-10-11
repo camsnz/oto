@@ -66,10 +66,10 @@ fn test_json_to_xml_preserves_structure() {
     assert!(xml_path.exists());
     let xml_content = fs::read_to_string(&xml_path).unwrap();
     
-    // Check for key elements in XML
+    // Check for key elements in XML (v1.1 format with type attributes)
     assert!(xml_content.contains("<metadata>"));
     assert!(xml_content.contains("<configuration>"));
-    assert!(xml_content.contains("<users>"));
+    assert!(xml_content.contains("<users"), "XML should contain users element: {}", xml_content);
     assert!(xml_content.contains("<settings>"));
 }
 

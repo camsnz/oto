@@ -1,0 +1,118 @@
+# XML Type Attributes
+
+**ID**: REQ-003  
+**Status**: Planned  
+**Priority**: High  
+**Version**: 1.1.0
+
+## Description
+
+XML output should include `type` attributes to distinguish between numbers, strings, booleans, and other JSON/YAML types. This enables accurate round-trip conversions.
+
+## Rationale
+
+- XML doesn't distinguish between `"123"` (string) and `123` (number)
+- Type information is essential for accurate round-trips
+- Allows XML to faithfully represent JSON/YAML structures
+
+## Acceptance Criteria
+
+### Type Attributes (Full Form)
+- `type="num"` - Number (integer or float)
+- `type="str"` - String
+- `type="bool"` - Boolean (true/false)
+- `type="null"` - Null value
+- `type="obj"` - Object/map (implied by child elements)
+- `type="list"` - Array/list (see REQ-004)
+
+### XML Generation
+```json
+{
+  "name": "Alice",
+  "age": 30,
+  "active": true,
+  "balance": 99.99,
+  "notes": null
+}
+```
+
+Converts to:
+```xml
+<root>
+  <name type="str">Alice</name>
+  <age type="num">30</age>
+  <active type="bool">true</active>
+  <balance type="num">99.99</balance>
+  <notes type="null"/>
+</root>
+```
+
+### XML Parsing
+- ✅ Honor `type` attribute when present
+- ✅ Parse correctly without `type` attribute (best guess)
+- ✅ Ignore other attributes (not `type=num|str|bool|null|obj|list`)
+- ✅ Case-insensitive type matching
+- ✅ Invalid type values ignored (fall back to content-based parsing)
+
+### Parsing Examples
+
+**With type attribute**:
+```xml
+<age type="num">30</age>     → 30 (number)
+<age type="str">30</age>     → "30" (string)
+```
+
+**Without type attribute**:
+```xml
+<age>30</age>                → 30 (parsed as number)
+<name>Alice</name>           → "Alice" (parsed as string)
+```
+
+**Ignored attributes**:
+```xml
+<age type="num" id="1" class="meta">30</age>
+→ 30 (number), other attributes ignored
+```
+
+## Implementation
+
+### XML Serialization
+```rust
+match value {
+    Value::Number(n) => format!("<{} type=\"num\">{}</{}>", key, n, key),
+    Value::String(s) => format!("<{} type=\"str\">{}</{}>", key, s, key),
+    Value::Bool(b) => format!("<{} type=\"bool\">{}</{}>", key, b, key),
+    Value::Null => format!("<{} type=\"null\"/>", key),
+    // ...
+}
+```
+
+### XML Deserialization
+```rust
+if let Some(type_attr) = attrs.get("type") {
+    match type_attr.to_lowercase().as_str() {
+        "num" => parse_as_number(content),
+        "str" => parse_as_string(content),
+        "bool" => parse_as_bool(content),
+        "null" => Value::Null,
+        _ => parse_content_as_best_guess(content),
+    }
+}
+```
+
+## Test Coverage
+
+- Generate XML with type attributes for all JSON types
+- Parse XML with type attributes correctly
+- Parse XML without type attributes (fallback)
+- Ignore non-type attributes
+- Round-trip: JSON → XML → JSON preserves types
+- Round-trip: YAML → XML → YAML preserves types
+- Edge cases: Empty strings, zero values, false booleans
+
+## Related Requirements
+
+- REQ-002: JSON Comments
+- REQ-004: Array/List Mapping
+- REQ-001: Order Preservation
+

@@ -1,0 +1,299 @@
+# oto v1.1 Feature Requirements - Summary
+
+**Date**: 2025-10-11  
+**Status**: Requirements Complete ✅ | Implementation Pending  
+**Version**: 1.0.0 → 1.1.0
+
+## Requirements Created
+
+### ✅ REQ-002: JSON Comments Support
+**Location**: `docs/req/json-comments.req`
+
+**Features**:
+- Parse JSON5/JSONC with `//` and `/* */` comments
+- Preserve comments through conversions
+- Map comments between formats:
+  - JSON `//` ↔ YAML `#` ↔ XML `<!-- -->`
+
+**Example**:
+```json
+{
+  // User settings
+  "name": "Alice",
+  /* Active user */
+  "active": true
+}
+```
+
+### ✅ REQ-003: XML Type Attributes
+**Location**: `docs/req/xml-type-attributes.req`
+
+**Features**:
+- Add `type` attribute to XML elements
+- Types: `num`, `str`, `bool`, `null`, `obj`, `list`
+- Parse with or without type attributes
+- Ignore non-type attributes
+
+**Example**:
+```xml
+<root>
+  <name type="str">Alice</name>
+  <age type="num">30</age>
+  <active type="bool">true</active>
+</root>
+```
+
+### ✅ REQ-004: XML Array/List Mapping
+**Location**: `docs/req/xml-array-mapping.req`
+
+**Features**:
+- Homogeneous arrays: `list="true" type="<type>"`
+- Heterogeneous arrays: `type="list"` with per-item types
+- Shorthand: `t="n|s|b|x|o|l"`
+- Array items use `<i>` elements
+
+**Example - Homogeneous**:
+```json
+{"numbers": [1, 2, 3]}
+```
+```xml
+<numbers list="true" type="num">
+  <i>1</i>
+  <i>2</i>
+  <i>3</i>
+</numbers>
+```
+
+**Example - Mixed**:
+```json
+{"mixed": [1, "two", true]}
+```
+```xml
+<mixed type="list">
+  <i t="n">1</i>
+  <i t="s">two</i>
+  <i t="b">true</i>
+</mixed>
+```
+
+## Implementation Plan
+
+### Phase 1: Foundation (Est. 2-3 hours)
+- [ ] Update `Cargo.toml` with `json5` dependency
+- [ ] Refactor code structure into modules
+- [ ] Create intermediate representation for comments
+- [ ] Set up new test file for v1.1 features
+
+### Phase 2: XML Type Attributes (Est. 3-4 hours)
+- [ ] Implement type detection for values
+- [ ] Update XML serializer to add type attributes
+- [ ] Update XML parser to read type attributes
+- [ ] Add fallback for parsing without types
+- [ ] Write unit tests for type handling
+- [ ] Write acceptance tests for round-trips
+
+### Phase 3: Array Mapping (Est. 4-5 hours)
+- [ ] Implement array homogeneity detection
+- [ ] Create XML array serializer (both formats)
+- [ ] Create XML array parser (multiple strategies)
+- [ ] Handle nested arrays
+- [ ] Implement type shorthand (`t="n"` etc.)
+- [ ] Write comprehensive array tests
+
+### Phase 4: Comment Support (Est. 4-5 hours)
+- [ ] Integrate json5 parser
+- [ ] Build comment preservation system
+- [ ] Map comments to YAML format
+- [ ] Map comments to XML format
+- [ ] Handle edge cases (multiple comments, positions)
+- [ ] Write comment preservation tests
+
+### Phase 5: Integration & Testing (Est. 2-3 hours)
+- [ ] Ensure all 29 existing tests still pass
+- [ ] Add 20+ new acceptance tests
+- [ ] Performance testing
+- [ ] Edge case testing
+- [ ] Documentation updates
+
+**Total Estimated Time**: 15-20 hours
+
+## Breaking Changes
+
+### XML Format Changes
+
+**Arrays (Major Change)**:
+- Old: Repeated elements
+- New: `<i>` children with `list="true"`
+
+**Type Information (Minor Change)**:
+- Old: No type attributes
+- New: `type="num|str|bool|null"` attributes
+
+**Backward Compatibility**:
+- ✅ Old XML files still parse (types inferred)
+- ⚠️ New XML format is more explicit and structured
+
+## Migration Strategy
+
+### For Existing Users
+
+**Option 1: Regenerate XML**
+```bash
+# Convert existing XML to JSON, then back to new XML
+oto -i old.xml -o temp.json
+oto -i temp.json -o new.xml
+```
+
+**Option 2: Version Flag (Future)**
+```bash
+# Use v1.0 format
+oto --xml-version=1.0 -i data.json -o old-format.xml
+
+# Use v1.1 format (default)
+oto -i data.json -o new-format.xml
+```
+
+### For New Users
+- Start with v1.1 format (default)
+- Full type safety
+- Better round-trip accuracy
+
+## Testing Strategy
+
+### New Test Categories
+
+**1. Type Attribute Tests**
+```rust
+test_xml_type_num()
+test_xml_type_str()
+test_xml_type_bool()
+test_xml_type_null()
+test_xml_parse_with_types()
+test_xml_parse_without_types()
+test_xml_roundtrip_preserves_types()
+```
+
+**2. Array Tests**
+```rust
+test_homogeneous_array_num()
+test_homogeneous_array_str()
+test_mixed_array()
+test_nested_arrays()
+test_array_of_objects()
+test_empty_array()
+test_array_shorthand_types()
+```
+
+**3. Comment Tests**
+```rust
+test_json5_single_line_comments()
+test_json5_multi_line_comments()
+test_comments_to_yaml()
+test_comments_to_xml()
+test_comments_roundtrip()
+test_comment_positions()
+```
+
+### Test Fixtures
+
+**New fixture**: `tests/fixtures/v1.1-features.json`
+```json
+{
+  // Configuration
+  "name": "Test",
+  "values": [1, 2, 3],
+  "mixed": [1, "two", true],
+  "nested": [[1, 2], [3, 4]]
+}
+```
+
+## Documentation Updates Needed
+
+### README.md
+- Add "New in v1.1" section
+- Update examples with type attributes
+- Show array mapping examples
+- Document comment support
+
+### EXAMPLES.md
+- Add JSON5 comment examples
+- Show XML type attribute usage
+- Demonstrate array conversions
+- Show round-trip with new features
+
+### AGENTS
+- No changes needed (testing principles remain same)
+
+### New File: MIGRATION.md
+- Guide for upgrading from v1.0 to v1.1
+- Breaking changes explained
+- Code examples
+
+## Success Criteria
+
+### Must Have
+- ✅ All requirements documented
+- [ ] All 29 existing tests pass
+- [ ] 20+ new tests added and passing
+- [ ] JSON5 comments parse and preserve
+- [ ] XML type attributes work correctly
+- [ ] Arrays map to/from XML properly
+- [ ] Documentation updated
+
+### Nice to Have
+- [ ] Performance within 10% of v1.0
+- [ ] Migration tool for v1.0 XML → v1.1 XML
+- [ ] `--xml-version` flag for format control
+- [ ] Streaming mode for large files
+
+## Risk Assessment
+
+| Risk | Probability | Impact | Mitigation |
+|------|------------|--------|------------|
+| Breaking XML format | High | High | Backward compat for parsing |
+| Comment position loss | Medium | Medium | Document limitations clearly |
+| Performance regression | Low | Medium | Benchmark and optimize |
+| Complexity increase | High | Medium | Modularize, test thoroughly |
+
+## Next Actions
+
+**Immediate** (Start implementation):
+1. Update `Cargo.toml` with dependencies
+2. Create `src/xml_types.rs` module
+3. Implement basic type attribute support
+4. Write first acceptance test
+
+**Short-term** (Complete v1.1):
+1. Implement all three features
+2. Comprehensive testing
+3. Update documentation
+4. Release v1.1.0
+
+**Long-term** (Future enhancements):
+1. Performance optimization
+2. Streaming support for large files
+3. Custom type mappings
+4. Plugin system for formatters
+
+## Files Created
+
+- ✅ `docs/req/json-comments.req`
+- ✅ `docs/req/xml-type-attributes.req`
+- ✅ `docs/req/xml-array-mapping.req`
+- ✅ `docs/llm/V1.1_ENHANCEMENT_PLAN.llm`
+- ✅ `docs/llm/V1.1_REQUIREMENTS_SUMMARY.llm` (this file)
+
+## Conclusion
+
+Requirements phase is **complete**. All features are well-defined with:
+- Clear acceptance criteria
+- Implementation guidance
+- Test coverage plans
+- Example inputs/outputs
+
+**Ready to begin implementation** ✅
+
+The roadmap is clear, risks are identified, and success criteria are defined. This is a significant enhancement that will make oto much more powerful for real-world use cases while maintaining the core principle of one-to-one format conversions.
+
+**Estimated completion**: 15-20 hours of focused development
+

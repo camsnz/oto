@@ -1,0 +1,275 @@
+# XML Array/List Mapping
+
+**ID**: REQ-004  
+**Status**: Planned  
+**Priority**: High  
+**Version**: 1.1.0
+
+## Description
+
+Arrays in JSON/YAML should map to XML using a structured format with `list` and `type` attributes, using `<i>` elements for array items.
+
+## Rationale
+
+- XML has no native array type
+- Consistent array representation enables reliable round-trips
+- Type information for array elements prevents ambiguity
+- `<i>` (item) is a concise, semantic element name
+
+## Acceptance Criteria
+
+### Homogeneous Arrays (Single Type)
+
+**Format**: Parent has `list="true"` and `type=<element-type>`, children are `<i>` elements
+
+**JSON**:
+```json
+{
+  "numbers": [1, 2, 3, 5, 8],
+  "names": ["Alice", "Bob", "Charlie"]
+}
+```
+
+**XML**:
+```xml
+<root>
+  <numbers list="true" type="num">
+    <i>1</i>
+    <i>2</i>
+    <i>3</i>
+    <i>5</i>
+    <i>8</i>
+  </numbers>
+  <names list="true" type="str">
+    <i>Alice</i>
+    <i>Bob</i>
+    <i>Charlie</i>
+  </names>
+</root>
+```
+
+### Heterogeneous Arrays (Mixed Types)
+
+**Format**: Parent has `type="list"` (implies `list="true"`), each `<i>` has type attribute
+
+**JSON**:
+```json
+{
+  "mixed": [1, "two", true, null, 3.14]
+}
+```
+
+**XML (full form)**:
+```xml
+<root>
+  <mixed type="list">
+    <i type="num">1</i>
+    <i type="str">two</i>
+    <i type="bool">true</i>
+    <i type="null"/>
+    <i type="num">3.14</i>
+  </mixed>
+</root>
+```
+
+**XML (shorthand form)**:
+```xml
+<root>
+  <mixed type="list">
+    <i t="n">1</i>
+    <i t="s">two</i>
+    <i t="b">true</i>
+    <i t="x"/>
+    <i t="n">3.14</i>
+  </mixed>
+</root>
+```
+
+### Type Shorthand
+
+When `type="list"`, use shorthand `t` attribute:
+- `t="n"` → number
+- `t="s"` → string  
+- `t="b"` → boolean
+- `t="x"` → null
+- `t="o"` → object
+- `t="l"` → nested list
+
+**Parser accepts both full and shorthand forms**
+
+### Nested Arrays
+
+**JSON**:
+```json
+{
+  "matrix": [[1, 2], [3, 4], [5, 6]]
+}
+```
+
+**XML**:
+```xml
+<root>
+  <matrix type="list">
+    <i list="true" type="num">
+      <i>1</i>
+      <i>2</i>
+    </i>
+    <i list="true" type="num">
+      <i>3</i>
+      <i>4</i>
+    </i>
+    <i list="true" type="num">
+      <i>5</i>
+      <i>6</i>
+    </i>
+  </matrix>
+</root>
+```
+
+Or with shorthand:
+```xml
+<root>
+  <matrix type="list">
+    <i t="l" list="true" type="num">
+      <i>1</i>
+      <i>2</i>
+    </i>
+    <i t="l" list="true" type="num">
+      <i>3</i>
+      <i>4</i>
+    </i>
+    <i t="l" list="true" type="num">
+      <i>5</i>
+      <i>6</i>
+    </i>
+  </matrix>
+</root>
+```
+
+### Empty Arrays
+
+**JSON**:
+```json
+{"items": []}
+```
+
+**XML**:
+```xml
+<root>
+  <items list="true"/>
+</root>
+```
+
+## XML Parsing Rules
+
+### Recognizing Lists
+1. If `list="true"` attribute present → Parse as array
+2. If `type="list"` attribute present → Parse as array
+3. If element contains only `<i>` children → Parse as array
+4. Otherwise → Parse as object
+
+### Type Detection
+1. If parent has `type` attribute (and is homogeneous) → Use that type for all `<i>` elements
+2. If `<i>` has `type` or `t` attribute → Use specified type
+3. Otherwise → Parse content as best guess
+
+### Parsing Examples
+
+**Homogeneous with type**:
+```xml
+<numbers list="true" type="num">
+  <i>1</i>
+  <i>2</i>
+</numbers>
+→ [1, 2]
+```
+
+**Mixed with shorthand**:
+```xml
+<data type="list">
+  <i t="s">hello</i>
+  <i t="n">42</i>
+</data>
+→ ["hello", 42]
+```
+
+**Auto-detection (no type)**:
+```xml
+<items list="true">
+  <i>text</i>
+  <i>123</i>
+</items>
+→ ["text", 123]  (best guess based on content)
+```
+
+## Implementation
+
+### Serialization Strategy
+```rust
+fn serialize_array(arr: &Vec<Value>) -> String {
+    // Detect if homogeneous
+    if is_homogeneous(&arr) {
+        let elem_type = detect_type(&arr[0]);
+        format!("<{} list=\"true\" type=\"{}\">...", key, elem_type)
+    } else {
+        format!("<{} type=\"list\">...", key)
+        // Each <i> gets t="..." attribute
+    }
+}
+```
+
+### Deserialization Strategy
+```rust
+fn deserialize_element(elem: &Element) -> Value {
+    if elem.has_attr("list") || elem.attr("type") == Some("list") {
+        // Parse as array
+        let items: Vec<Value> = elem.children()
+            .filter(|c| c.tag_name() == "i")
+            .map(|i| parse_item(i, elem.attr("type")))
+            .collect();
+        Value::Array(items)
+    } else {
+        // Parse as object or value
+    }
+}
+```
+
+## Test Coverage
+
+### Serialization Tests
+- Homogeneous number array
+- Homogeneous string array
+- Mixed-type array
+- Nested arrays (2D, 3D)
+- Empty arrays
+- Arrays of objects
+- Single-element arrays
+
+### Deserialization Tests
+- Parse with `list="true"` and type
+- Parse with `type="list"` and per-item types
+- Parse with shorthand `t` attributes
+- Parse without type hints (auto-detect)
+- Parse nested arrays
+- Parse empty `<items list="true"/>`
+
+### Round-trip Tests
+- JSON → XML → JSON preserves array structure
+- YAML → XML → YAML preserves array structure
+- Nested arrays round-trip correctly
+- Mixed-type arrays round-trip correctly
+
+## Edge Cases
+
+- Array with all null values
+- Array with nested objects
+- Array containing empty objects/arrays
+- Very deeply nested arrays
+- Large arrays (performance test)
+
+## Related Requirements
+
+- REQ-003: Type Attributes for XML
+- REQ-002: JSON Comments (arrays can have comments)
+- REQ-001: Order Preservation (array order must be maintained)
+

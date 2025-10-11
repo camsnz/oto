@@ -14,6 +14,14 @@ tasks:
     cmd: "cargo build"
     silent: true
 
+  build:release:
+    cmd: "cargo build --release"
+    silent: true
+
+  run:release:
+    cmd: "cargo run --release"
+    silent: true
+
   run:
     cmd: "cargo run"
     silent: true
