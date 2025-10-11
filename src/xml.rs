@@ -64,7 +64,7 @@ fn serialize_element(name: &str, value: &Value, indent: usize) -> Result<String>
     }
 }
 
-/// Serialize an array with proper list attributes
+/// Serialize an array with proper list attributes (oto-xml-list format)
 fn serialize_array(name: &str, arr: &[Value], indent: usize) -> Result<String> {
     let indent_str = "  ".repeat(indent);
     let child_indent_str = "  ".repeat(indent + 1);
@@ -79,33 +79,33 @@ fn serialize_array(name: &str, arr: &[Value], indent: usize) -> Result<String> {
     for item in arr {
         match item {
             Value::Null => {
-                // Null needs t="u" (undefined/null)
-                output.push_str(&format!("{}<i t=\"u\">null</i>\n", child_indent_str));
+                // Use <u> for undefined/null
+                output.push_str(&format!("{}<u>null</u>\n", child_indent_str));
             }
             Value::Bool(b) => {
-                // Bool needs t="b" (else "true"/"false" are strings)
-                output.push_str(&format!("{}<i t=\"b\">{}</i>\n", child_indent_str, b));
+                // Use <b> for boolean
+                output.push_str(&format!("{}<b>{}</b>\n", child_indent_str, b));
             }
             Value::Number(n) => {
-                // Numbers auto-detect, no type needed
-                output.push_str(&format!("{}<i>{}</i>\n", child_indent_str, n));
+                // Use <n> for number
+                output.push_str(&format!("{}<n>{}</n>\n", child_indent_str, n));
             }
             Value::String(s) => {
                 let escaped = escape_xml(s);
-                // Strings need t="s" to prevent auto-detection as numbers
-                output.push_str(&format!("{}<i t=\"s\">{}</i>\n", child_indent_str, escaped));
+                // Use <s> for string
+                output.push_str(&format!("{}<s>{}</s>\n", child_indent_str, escaped));
             }
             Value::Array(inner_arr) => {
-                // Nested array
-                output.push_str(&serialize_array("i", inner_arr, indent + 1)?);
+                // Nested array - use <l> element with type="list"
+                output.push_str(&serialize_array("l", inner_arr, indent + 1)?);
             }
             Value::Object(map) => {
-                // Object in array (structure implies type)
-                output.push_str(&format!("{}<i>\n", child_indent_str));
+                // Object in array - use <o> element
+                output.push_str(&format!("{}<o>\n", child_indent_str));
                 for (key, val) in map {
                     output.push_str(&serialize_element(key, val, indent + 2)?);
                 }
-                output.push_str(&format!("{}</i>\n", child_indent_str));
+                output.push_str(&format!("{}</o>\n", child_indent_str));
             }
         }
     }
@@ -143,18 +143,25 @@ fn escape_xml(s: &str) -> String {
         .replace('\'', "&apos;")
 }
 
-/// Parse XML with type attribute support (structure-based)
+/// Parse XML with two-mode support: oto-xml-lists and standard XML arrays
 pub fn deserialize_from_xml(xml: &str) -> Result<Value> {
     let mut reader = Reader::from_str(xml);
     reader.config_mut().trim_text(true);
     
     let mut buf = Vec::new();
+    
+    // Helper to detect if a name is an oto-xml-list type element
+    fn is_oto_type_element(name: &str) -> bool {
+        matches!(name, "s" | "n" | "b" | "u" | "o" | "l")
+    }
+    
     // Stack: (element_name, content, type_attr)
     enum Content {
         Object(Map<String, Value>),
         Array(Vec<Value>),
         Text(String),
     }
+    
     let mut stack: Vec<(String, Content, Option<String>)> = Vec::new();
     let mut root_obj = Map::new();
     
@@ -258,8 +265,15 @@ pub fn deserialize_from_xml(xml: &str) -> Result<Value> {
                     
                     let value = match content {
                         Content::Text(text) => {
+                            // Check if element name itself indicates type (oto-xml-list format)
+                            let effective_type = if is_oto_type_element(&elem_name) {
+                                Some(elem_name.as_str())
+                            } else {
+                                type_attr.as_deref()
+                            };
+                            
                             // Primitive value
-                            match type_attr.as_deref() {
+                            match effective_type {
                                 Some("num") | Some("n") => {
                                     // Explicit number type
                                     if let Ok(num) = text.parse::<i64>() {
@@ -302,10 +316,12 @@ pub fn deserialize_from_xml(xml: &str) -> Result<Value> {
                         }
                         Content::Object(map) => {
                             // Object with children
+                            // For oto-xml-list <o> elements, this is just an object value in the array
                             Value::Object(map)
                         }
                         Content::Array(arr) => {
                             // Array with items
+                            // For oto-xml-list <l> elements, this is a nested array value
                             Value::Array(arr)
                         }
                     };
@@ -314,7 +330,24 @@ pub fn deserialize_from_xml(xml: &str) -> Result<Value> {
                     if let Some((_, content, _)) = stack.last_mut() {
                         match content {
                             Content::Object(ref mut parent_map) => {
-                                parent_map.insert(elem_name, value);
+                                // Handle repeated element names (standard XML arrays)
+                                if let Some(existing) = parent_map.get_mut(&elem_name) {
+                                    // Key already exists - convert to array or append
+                                    match existing {
+                                        Value::Array(ref mut arr) => {
+                                            // Already an array, just append
+                                            arr.push(value);
+                                        }
+                                        _ => {
+                                            // Convert single value to array
+                                            let old_value = existing.clone();
+                                            *existing = Value::Array(vec![old_value, value]);
+                                        }
+                                    }
+                                } else {
+                                    // First occurrence of this key
+                                    parent_map.insert(elem_name, value);
+                                }
                             }
                             Content::Array(ref mut arr) => {
                                 arr.push(value);
@@ -322,7 +355,20 @@ pub fn deserialize_from_xml(xml: &str) -> Result<Value> {
                             _ => {}
                         }
                     } else {
-                        root_obj.insert(elem_name, value);
+                        // Inserting into root - handle repeated names here too
+                        if let Some(existing) = root_obj.get_mut(&elem_name) {
+                            match existing {
+                                Value::Array(ref mut arr) => {
+                                    arr.push(value);
+                                }
+                                _ => {
+                                    let old_value = existing.clone();
+                                    *existing = Value::Array(vec![old_value, value]);
+                                }
+                            }
+                        } else {
+                            root_obj.insert(elem_name, value);
+                        }
                     }
                 }
             }
@@ -359,11 +405,11 @@ mod tests {
         let val = json!({"numbers": [1, 2, 3]});
         let xml = serialize_to_xml(&val, None).unwrap();
         
-        // All arrays use type="list", numbers auto-detect (no type needed)
+        // All arrays use type="list", numbers use <n> elements
         assert!(xml.contains("<numbers type=\"list\">"));
-        assert!(xml.contains("<i>1</i>"));
-        assert!(xml.contains("<i>2</i>"));
-        assert!(xml.contains("<i>3</i>"));
+        assert!(xml.contains("<n>1</n>"));
+        assert!(xml.contains("<n>2</n>"));
+        assert!(xml.contains("<n>3</n>"));
     }
     
     #[test]
@@ -371,12 +417,12 @@ mod tests {
         let val = json!({"mixed": [1, "two", true, null]});
         let xml = serialize_to_xml(&val, None).unwrap();
         
-        // Mixed arrays: type="list" with per-item type hints
+        // Mixed arrays: type="list" with typed elements <n>, <s>, <b>, <u>
         assert!(xml.contains("<mixed type=\"list\">"));
-        assert!(xml.contains("<i>1</i>"));  // Number auto-detects
-        assert!(xml.contains("<i t=\"s\">two</i>"));  // String needs t="s"
-        assert!(xml.contains("<i t=\"b\">true</i>"));  // Bool needs t="b"
-        assert!(xml.contains("<i t=\"u\">null</i>"));  // Null needs t="u"
+        assert!(xml.contains("<n>1</n>"));  // Number uses <n>
+        assert!(xml.contains("<s>two</s>"));  // String uses <s>
+        assert!(xml.contains("<b>true</b>"));  // Bool uses <b>
+        assert!(xml.contains("<u>null</u>"));  // Null uses <u>
     }
 }
 

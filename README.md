@@ -167,15 +167,54 @@ Despite warnings, conversion always succeeds when possible:
 - The core data structure is preserved
 - Warnings provide transparency about what was ignored
 
-### Type Shorthand
+### OTO-XML-List Format
 
-In XML arrays, shorthand type attributes are used:
-- `t="n"` → number
-- `t="s"` → string
-- `t="b"` → boolean
-- `t="u"` → null (undefined)
-- `t="o"` → object
-- `t="l"` → list
+When converting JSON/YAML arrays to XML, `oto` uses a special format for clarity:
+
+**Type Elements:**
+- `<n>` → number
+- `<s>` → string
+- `<b>` → boolean
+- `<u>` → null (undefined)
+- `<o>` → object
+- `<l>` → nested list
+
+**Example:**
+```json
+{"data": [1, "two", true, null]}
+```
+
+Becomes:
+```xml
+<data type="list">
+  <n>1</n>
+  <s>two</s>
+  <b>true</b>
+  <u>null</u>
+</data>
+```
+
+### Standard XML Arrays
+
+When reading XML files, `oto` detects arrays from repeated element names:
+
+**Example XML:**
+```xml
+<users>
+  <user>Alice</user>
+  <user>Bob</user>
+  <user>Charlie</user>
+</users>
+```
+
+Becomes JSON:
+```json
+{
+  "users": {
+    "user": ["Alice", "Bob", "Charlie"]
+  }
+}
+```
 
 ## Examples with Files
 

@@ -205,17 +205,51 @@ Output:
 
 **Mixed-type arrays:**
 ```bash
-echo '{"mixed": [1, "two", true]}' | oto -t xml
+echo '{"mixed": [1, "two", true, null]}' | oto -t xml
+```
+
+Output (oto-xml-list format):
+```xml
+<mixed type="list">
+  <n>1</n>
+  <s>two</s>
+  <b>true</b>
+  <u>null</u>
+</mixed>
+```
+
+**Standard XML array detection:**
+```bash
+cat > catalog.xml << 'EOF'
+<?xml version="1.0"?>
+<catalog>
+  <product>
+    <item>Widget</item>
+    <item>Gadget</item>
+    <item>Gizmo</item>
+  </product>
+</catalog>
+EOF
+
+oto -i catalog.xml -t json
 ```
 
 Output:
-```xml
-<mixed type="list">
-  <i t="n">1</i>
-  <i t="s">two</i>
-  <i t="b">true</i>
-</mixed>
+```json
+{
+  "catalog": {
+    "product": {
+      "item": [
+        "Widget",
+        "Gadget",
+        "Gizmo"
+      ]
+    }
+  }
+}
 ```
+
+Note: Repeated element names (`<item>`) are automatically detected as arrays.
 
 ## Building and Installing
 
