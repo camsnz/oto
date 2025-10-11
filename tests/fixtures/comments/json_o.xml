@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root>
+  <alpha>
+    <!-- this comment works -->
+    <child1>
+      <!-- multi-line comment with topline and inconsistent line and bottom line -->
+      <num type="num">8080</num>
+    </child1>
+    <child2>
+      <grandchild>
+        <!-- multi-line comment in-between lines -->
+        <!-- end of line at object opening -->
+        <string type="str">string</string>
+      </grandchild>
+    </child2>
+    <child3>
+      <num type="num">9000</num>
+    </child3>
+  </alpha>
+  <small_object_array list="true" type="obj">
+    <i>
+      <num type="num">1</num>
+    </i>
+    <i>
+      <!-- inbetween elements -->
+      <id type="num">2</id>
+    </i>
+  </small_object_array>
+  <!-- first line of object -->
+  <!-- same line as field -->
+  <!-- last line of object -->
+  <big_object_array list="true" type="obj">
+    <i>
+      <num type="num">1</num>
+      <string type="str">string</string>
+      <bool type="bool">true</bool>
+    </i>
+    <i>
+      <id type="num">2</id>
+      <string type="str">string</string>
+      <bool type="bool">true</bool>
+    </i>
+  </big_object_array>
+</root>

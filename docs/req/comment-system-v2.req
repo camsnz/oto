@@ -1,0 +1,354 @@
+# Comment System V2 - Requirements
+
+## Core Principles
+
+1. **Comments are best-effort, not perfect 1:1**
+2. **All JSON comments use `/* */` format** (simplifies parsing and allows inline)
+3. **Readable output by default** (pretty-printed unless `--minify`)
+4. **Opt-out via `--no-comments`** flag
+
+## CLI Flags
+
+```bash
+oto -i input.json -o output.yaml              # Default: pretty + comments
+oto -i input.json -o output.yaml --minify     # Compact output, no comments
+oto -i input.json -o output.yaml --no-comments # Pretty output, no comments
+```
+
+## Comment Scenarios
+
+### Scenario 1: Before Key (Most Common)
+**Input (JSON):**
+```json
+{
+  /* User configuration */
+  "user": "alice"
+}
+```
+
+**Output (YAML):**
+```yaml
+# User configuration
+user: alice
+```
+
+**Output (XML):**
+```xml
+<!-- User configuration -->
+<user>alice</user>
+```
+
+---
+
+### Scenario 2: Multi-Line Comment
+**Input (JSON):**
+```json
+{
+  /*
+   This is a longer
+   explanation spanning
+   multiple lines
+   */
+  "config": true
+}
+```
+
+**Output (YAML):**
+```yaml
+# This is a longer
+# explanation spanning
+# multiple lines
+config: true
+```
+
+**Output (XML):**
+```xml
+<!--
+This is a longer
+explanation spanning
+multiple lines
+-->
+<config>true</config>
+```
+
+---
+
+### Scenario 3: Inline/End-of-Line Comment
+**Input (JSON):**
+```json
+{
+  "port": 8080 /* default HTTP port */
+}
+```
+
+**Output (YAML):**
+```yaml
+port: 8080  # default HTTP port
+```
+
+**Output (XML):**
+```xml
+<port>8080</port> <!-- default HTTP port -->
+```
+
+---
+
+### Scenario 4: Comment Before Object Opening
+**Input (JSON):**
+```json
+{
+  "server": { /* config block */
+    "host": "localhost"
+  }
+}
+```
+
+**Output (YAML):**
+```yaml
+server:  # config block
+  host: localhost
+```
+
+**Output (XML):**
+```xml
+<server> <!-- config block -->
+  <host>localhost</host>
+</server>
+```
+
+---
+
+### Scenario 5: Comment Inside Object (First Line)
+**Input (JSON):**
+```json
+{
+  "database": {
+    /* primary connection */
+    "host": "db1.local"
+  }
+}
+```
+
+**Output (YAML):**
+```yaml
+database:
+  # primary connection
+  host: db1.local
+```
+
+**Output (XML):**
+```xml
+<database>
+  <!-- primary connection -->
+  <host>db1.local</host>
+</database>
+```
+
+---
+
+### Scenario 6: Comment at End of Object
+**Input (JSON):**
+```json
+{
+  "settings": {
+    "debug": true
+    /* end of settings */
+  }
+}
+```
+
+**Note:** This is challenging to associate. Best effort: treat as trailing comment.
+
+**Output (YAML):**
+```yaml
+settings:
+  debug: true
+  # end of settings
+```
+
+---
+
+### Scenario 7: Comment Between Array Elements
+**Input (JSON):**
+```json
+{
+  "items": [
+    "first",
+    /* separator comment */
+    "second"
+  ]
+}
+```
+
+**Output (YAML):**
+```yaml
+items:
+  - first
+  # separator comment
+  - second
+```
+
+**Output (XML):**
+```xml
+<items>
+  <item>first</item>
+  <!-- separator comment -->
+  <item>second</item>
+</items>
+```
+
+---
+
+### Scenario 8: Multiple Comments on Same Element
+**Input (JSON):**
+```json
+{
+  /* Comment 1 */
+  /* Comment 2 */
+  "key": "value"
+}
+```
+
+**Output (YAML):**
+```yaml
+# Comment 1
+# Comment 2
+key: value
+```
+
+---
+
+### Scenario 9: Head-of-File Comment
+**Input (JSON):**
+```json
+/* Configuration File v1.0 */
+{
+  "app": "myapp"
+}
+```
+
+**Output (YAML):**
+```yaml
+# Configuration File v1.0
+app: myapp
+```
+
+**Output (XML):**
+```xml
+<!-- Configuration File v1.0 -->
+<root>
+  <app>myapp</app>
+</root>
+```
+
+---
+
+## Format-Specific Rules
+
+### JSON
+- **Always** use `/* */` format (no `//`)
+- Multi-line: Keep line breaks within `/* ... */`
+- Inline: `value /* comment */`
+- Output with `--pretty` (default): 2-space indent
+
+### YAML
+- Single-line: `# comment`
+- Multi-line: Multiple `# comment` lines
+- Inline: `key: value  # comment`
+- Output: Standard YAML formatting
+
+### XML
+- Single-line: `<!-- comment -->`
+- Multi-line: `<!-- ... -->` with line breaks
+- Inline: `<tag>value</tag> <!-- comment -->`
+- Output with `--pretty` (default): 2-space indent
+
+---
+
+## Edge Cases & Design Decisions
+
+### 1. Comment Association Priority
+1. If comment is on same line as code → inline comment
+2. If comment is within 3 blank lines of next key → before-key comment
+3. Otherwise → orphaned (attach to nearest element or drop)
+
+### 2. Orphaned Comments
+- Comments at EOF with no following element
+- Decision: Preserve as trailing comments at end of structure
+
+### 3. Comment Deduplication
+- Same comment text on duplicate key names
+- Decision: Only emit once per unique path
+
+### 4. Round-Trip Limitations
+- JSON → YAML → JSON may lose inline positioning
+- Decision: Acceptable - comments preserved, positioning best-effort
+
+---
+
+## Test Matrix
+
+Required fixtures for each scenario (9 formats x 9 scenarios = 81 tests):
+
+| Source | Dest | File Pattern |
+|--------|------|--------------|
+| JSON   | JSON | `s01-before-key.json` → `s01-before-key_j2j.json` |
+| JSON   | YAML | `s01-before-key.json` → `s01-before-key_j2y.yaml` |
+| JSON   | XML  | `s01-before-key.json` → `s01-before-key_j2x.xml` |
+| YAML   | JSON | `s01-before-key.yaml` → `s01-before-key_y2j.json` |
+| YAML   | YAML | `s01-before-key.yaml` → `s01-before-key_y2y.yaml` |
+| YAML   | XML  | `s01-before-key.yaml` → `s01-before-key_y2x.xml` |
+| XML    | JSON | `s01-before-key.xml` → `s01-before-key_x2j.json` |
+| XML    | YAML | `s01-before-key.xml` → `s01-before-key_x2y.yaml` |
+| XML    | XML  | `s01-before-key.xml` → `s01-before-key_x2x.xml` |
+
+Scenarios:
+- `s01-before-key`: Comment before a key
+- `s02-multiline`: Multi-line comment
+- `s03-inline`: Inline/end-of-line comment
+- `s04-before-object`: Comment before object opening
+- `s05-inside-object`: Comment inside object
+- `s06-end-object`: Comment at end of object
+- `s07-between-array`: Comment between array elements
+- `s08-multiple`: Multiple comments on same element
+- `s09-head-file`: Head-of-file comment
+
+---
+
+## Implementation Phases
+
+### Phase 1: CLI Updates ✓
+- Add `--minify` flag
+- Add `--no-comments` flag
+- Update help text
+
+### Phase 2: Comment Extraction Refactor
+- Simplify: One comment type in JSON (always `/* */`)
+- Track inline vs before-element positioning
+- Handle head-of-file comments
+
+### Phase 3: Comment Insertion Refactor
+- JSON: Always `/* */`, respect inline positioning
+- YAML: `#` comments, inline when appropriate
+- XML: `<!-- -->` comments, inline when appropriate
+
+### Phase 4: Test Fixtures
+- Create all 9 source scenarios
+- Generate all 81 expected outputs
+- Write unit tests to validate each
+
+### Phase 5: Documentation
+- Update README with examples
+- Document known limitations
+- Provide migration guide from V1
+
+---
+
+## Success Criteria
+
+✅ All 81 test fixtures pass
+✅ Round-trip preserves data (comments best-effort)
+✅ CLI flags work as expected
+✅ Readable output by default
+✅ Clear documentation of behavior
+

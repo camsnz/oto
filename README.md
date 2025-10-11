@@ -2,6 +2,11 @@
 
 A CLI tool for converting between YAML, JSON, and XML formats with one-to-one mappings.
 
+**Version 1.1** adds:
+- 🎨 **JSON5 support** - JSON with comments, trailing commas, and unquoted keys
+- 🏷️ **XML type attributes** - Explicit types (`type="num|str|bool"`) for accurate round-trips
+- 📋 **XML array mapping** - Structured arrays with `<i>` elements and type information
+
 ## Quick Start
 
 ### Build
@@ -104,24 +109,36 @@ cat config.yaml | oto -f yaml -t json | oto -f json -t xml
 
 ## Limitations
 
-This tool only supports YAML, JSON, and XML features that have one-to-one mappings with JSON. This means:
+This tool only supports YAML, JSON, and XML features that have one-to-one mappings with JSON.
 
-- **YAML**: Custom tags, anchors, and aliases may not be preserved
-- **XML**: 
-  - Text content is represented with `$value` keys when parsed from XML
-  - Attributes are not fully supported in the current implementation
-  - Arrays in JSON may not round-trip perfectly through XML
-  - Mixed content (text and elements) is not fully supported
-  - When converting to XML, objects with a single key use that key as the root element
-  - When converting to XML, other structures are wrapped in a `<root>` element
-- **JSON**: All features are supported as it's the intermediate format
+### Format-Specific Limitations
 
-### XML Handling Notes
+**YAML**:
+- Custom tags, anchors, and aliases may not be preserved
+- YAML comments are preserved in YAML output but not across formats
 
-Due to the structural differences between JSON/YAML and XML:
-- JSON/YAML → XML: Works best with simple object structures
-- XML → JSON/YAML: Text nodes become `{"$value": "text"}` objects
-- Arrays are challenging to represent in XML and may not round-trip perfectly
+**JSON/JSON5**:
+- ✅ JSON5 input is fully supported (comments, trailing commas, unquoted keys)
+- ⚠️ Comments in JSON5 are parsed but not preserved in output (v1.1 limitation)
+- ⚠️ Comment preservation across formats is planned for v1.2
+
+**XML** (v1.1 format):
+- ✅ Type attributes provide accurate round-trips
+- ✅ Arrays use structured `<i>` element format
+- ⚠️ v1.0 XML files (without type attributes) are still parsed correctly
+- ⚠️ Complex nested arrays may have limitations
+- When converting to XML, objects with a single key use that key as the root element
+- Otherwise, structures are wrapped in a `<root>` element
+
+### Type Shorthand
+
+In heterogeneous arrays, XML uses shorthand types:
+- `t="n"` → number
+- `t="s"` → string
+- `t="b"` → boolean
+- `t="x"` → null
+- `t="o"` → object
+- `t="l"` → list
 
 ## Examples with Files
 
@@ -168,9 +185,53 @@ See [tests/README.md](tests/README.md) for detailed test documentation.
 
 ## Features
 
+### Core Features
 - **Order Preservation**: Keys and array elements maintain their original order
 - **Format Auto-detection**: Intelligently detects input/output formats from file extensions or content
 - **Pretty Printing**: Format JSON output with proper indentation
 - **Flexible I/O**: Supports stdin/stdout and file operations
 - **Error Handling**: Clear, contextual error messages
+
+### New in v1.1
+
+#### JSON5 Support 🎨
+Parse JSON with modern conveniences:
+```json
+{
+  // Single-line comments
+  name: "Alice",  // Unquoted keys
+  features: ["auth", "logging",],  // Trailing commas
+  /* Multi-line
+     comments */
+}
+```
+
+#### XML Type Attributes 🏷️
+Explicit type information prevents ambiguity:
+```xml
+<root>
+  <name type="str">Alice</name>
+  <age type="num">30</age>
+  <active type="bool">true</active>
+</root>
+```
+
+#### XML Array Mapping 📋
+**Homogeneous arrays**:
+```xml
+<numbers list="true" type="num">
+  <i>1</i>
+  <i>2</i>
+  <i>3</i>
+</numbers>
+```
+
+**Heterogeneous arrays** (with type shorthand):
+```xml
+<mixed type="list">
+  <i t="n">1</i>
+  <i t="s">two</i>
+  <i t="b">true</i>
+</mixed>
+```
 

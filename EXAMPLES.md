@@ -2,7 +2,7 @@
 
 ## Quick Start
 
-### Basic Conversions
+### Basic Conversions (v1.0)
 
 **JSON to YAML:**
 ```bash
@@ -142,6 +142,80 @@ cat minified.json | oto -p > formatted.json
 - XML conversions work best with simple object structures
 - Text nodes in XML become `{"$value": "text"}` in JSON
 - Arrays may not round-trip perfectly through XML
+
+## New in v1.1
+
+### JSON5 - JSON with Comments
+
+**Parse JSON with comments:**
+```bash
+echo '{
+  // Application configuration
+  "app": {
+    "name": "MyApp",
+    "version": "1.0.0"
+  }
+}' | oto -t yaml
+```
+
+Output:
+```yaml
+app:
+  name: MyApp
+  version: 1.0.0
+```
+
+**JSON5 features supported:**
+- Single-line comments (`//`)
+- Multi-line comments (`/* */`)
+- Trailing commas
+- Unquoted object keys
+
+### XML with Type Attributes
+
+**Generate XML with explicit types:**
+```bash
+echo '{"name": "Alice", "age": 30, "active": true}' | oto -t xml
+```
+
+Output:
+```xml
+<root>
+  <name type="str">Alice</name>
+  <age type="num">30</age>
+  <active type="bool">true</active>
+</root>
+```
+
+### XML Array Mapping
+
+**Homogeneous arrays:**
+```bash
+echo '{"numbers": [1, 2, 3]}' | oto -t xml
+```
+
+Output:
+```xml
+<numbers list="true" type="num">
+  <i>1</i>
+  <i>2</i>
+  <i>3</i>
+</numbers>
+```
+
+**Mixed-type arrays:**
+```bash
+echo '{"mixed": [1, "two", true]}' | oto -t xml
+```
+
+Output:
+```xml
+<mixed type="list">
+  <i t="n">1</i>
+  <i t="s">two</i>
+  <i t="b">true</i>
+</mixed>
+```
 
 ## Building and Installing
 

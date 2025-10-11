@@ -6,6 +6,7 @@ use std::io::{self, Read, Write};
 use std::path::PathBuf;
 
 mod xml;
+mod comments;
 
 #[derive(Parser, Debug)]
 #[command(name = "oto")]
@@ -27,8 +28,16 @@ struct Args {
     #[arg(short = 'o', long = "output")]
     output: Option<PathBuf>,
 
-    /// Pretty print output (for JSON and XML)
-    #[arg(short = 'p', long = "pretty")]
+    /// Minify output (compact, no whitespace, no comments). Default is pretty-printed.
+    #[arg(long = "minify")]
+    minify: bool,
+
+    /// Exclude comments from output (still pretty-printed unless --minify)
+    #[arg(long = "no-comments")]
+    no_comments: bool,
+    
+    /// [DEPRECATED] Pretty print output. This is now the default behavior.
+    #[arg(short = 'p', long = "pretty", hide = true)]
     pretty: bool,
 }
 
@@ -53,15 +62,37 @@ impl std::str::FromStr for Format {
 }
 
 impl Format {
-    fn from_extension(path: &PathBuf) -> Option<Self> {
-        path.extension()
+    fn from_extension(path: &PathBuf) -> Result<Self> {
+        let ext = path.extension()
             .and_then(|ext| ext.to_str())
-            .and_then(|ext| ext.parse().ok())
+            .ok_or_else(|| anyhow::anyhow!("File has no extension: {}", path.display()))?;
+        
+        ext.parse()
+            .with_context(|| format!(
+                "Unknown file extension '.{}' for file: {}\nSupported extensions: .json, .yaml, .yml, .xml",
+                ext,
+                path.display()
+            ))
     }
 }
 
 fn main() -> Result<()> {
     let args = Args::parse();
+
+    // Check if we have input (file or stdin will be checked later)
+    // If no input and no output, and reading from stdin, we need format specified
+    if args.input.is_none() && args.from_format.is_none() {
+        // Reading from stdin without format specification - show usage
+        return Err(anyhow::anyhow!(
+            "Input format must be specified when reading from stdin.\n\
+             Use -f/--from to specify format (json, yaml, xml)\n\
+             Or provide an input file with -i/--input\n\n\
+             Examples:\n\
+             oto -f json -t yaml < input.json\n\
+             oto -i input.json -o output.yaml\n\n\
+             Run 'oto --help' for more information."
+        ));
+    }
 
     // Read input
     let input_data = read_input(&args.input)?;
@@ -72,11 +103,29 @@ fn main() -> Result<()> {
     // Determine output format
     let to_format = determine_output_format(&args)?;
 
+    // Determine if we should process comments
+    let process_comments = !args.no_comments && !args.minify;
+    
+    // Extract comments from input (if enabled)
+    let comment_map = if process_comments {
+        extract_comments(&input_data, from_format)?
+    } else {
+        comments::CommentMap::new()
+    };
+
     // Parse input to intermediate JSON Value
     let value = parse_input(&input_data, from_format)?;
 
+    // Determine if output should be pretty (default unless --minify)
+    let pretty_print = !args.minify || args.pretty; // pretty overrides minify for backward compat
+
     // Convert to output format
-    let output_data = format_output(&value, to_format, args.pretty)?;
+    let mut output_data = format_output(&value, to_format, pretty_print)?;
+
+    // Add comments to output (if enabled and any were found)
+    if process_comments {
+        output_data = add_comments_to_output(&output_data, &comment_map, to_format)?;
+    }
 
     // Write output
     write_output(&args.output, &output_data)?;
@@ -103,14 +152,13 @@ fn determine_input_format(args: &Args, input_data: &str) -> Result<Format> {
         return Ok(format);
     }
 
-    // Try to detect from input file extension
+    // Try to detect from input file extension (required for file input)
     if let Some(ref path) = args.input {
-        if let Some(format) = Format::from_extension(path) {
-            return Ok(format);
-        }
+        return Format::from_extension(path);
     }
 
-    // Try to auto-detect from content
+    // If reading from stdin without -f flag, we already errored in main()
+    // This shouldn't be reached, but as a fallback, try auto-detect
     let trimmed = input_data.trim();
     if trimmed.starts_with('{') || trimmed.starts_with('[') {
         Ok(Format::Json)
@@ -129,19 +177,32 @@ fn determine_output_format(args: &Args) -> Result<Format> {
 
     // Try to detect from output file extension
     if let Some(ref path) = args.output {
-        if let Some(format) = Format::from_extension(path) {
-            return Ok(format);
-        }
+        return Format::from_extension(path);
     }
 
-    // Default to JSON
-    Ok(Format::Json)
+    // Writing to stdout requires -t flag
+    return Err(anyhow::anyhow!(
+        "Output format must be specified when writing to stdout.\n\
+         Use -t/--to to specify format (json, yaml, xml)\n\
+         Or provide an output file with -o/--output\n\n\
+         Examples:\n\
+         oto -i input.json -t yaml\n\
+         oto -i input.json -o output.yaml\n\n\
+         Run 'oto --help' for more information."
+    ));
 }
 
 fn parse_input(data: &str, format: Format) -> Result<Value> {
     match format {
         Format::Json => {
-            serde_json::from_str(data).context("Failed to parse JSON input")
+            // Try json5 first (supports comments), fall back to strict JSON
+            match json5::from_str(data) {
+                Ok(value) => Ok(value),
+                Err(_) => {
+                    // If json5 fails, try standard JSON for better error messages
+                    serde_json::from_str(data).context("Failed to parse JSON input")
+                }
+            }
         }
         Format::Yaml => {
             serde_yaml::from_str(data).context("Failed to parse YAML input")
@@ -173,6 +234,45 @@ fn format_output(value: &Value, format: Format, pretty: bool) -> Result<String> 
                 .context("Failed to serialize to XML")
         }
     }
+}
+
+fn extract_comments(data: &str, format: Format) -> Result<comments::CommentMap> {
+    match format {
+        Format::Json => {
+            // Extract JSON/JSON5 comments
+            comments::extract_json5_comments(data)
+                .or_else(|_| Ok(comments::CommentMap::new()))
+        }
+        Format::Yaml => {
+            // Extract YAML comments
+            comments::extract_yaml_comments(data)
+                .or_else(|_| Ok(comments::CommentMap::new()))
+        }
+        Format::Xml => {
+            // Extract XML comments
+            comments::extract_xml_comments(data)
+                .or_else(|_| Ok(comments::CommentMap::new()))
+        }
+    }
+}
+
+fn add_comments_to_output(
+    output: &str,
+    comment_map: &comments::CommentMap,
+    format: Format,
+) -> Result<String> {
+    // Only add comments if we actually found any
+    if comment_map.all_paths().is_empty() {
+        return Ok(output.to_string());
+    }
+
+    let result = match format {
+        Format::Json => comments::add_json_comments(output, comment_map),
+        Format::Yaml => comments::add_yaml_comments(output, comment_map),
+        Format::Xml => comments::add_xml_comments(output, comment_map),
+    };
+
+    Ok(result)
 }
 
 fn write_output(output: &Option<PathBuf>, data: &str) -> Result<()> {

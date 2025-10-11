@@ -1,0 +1,52 @@
+{
+    "alpha": {
+      // this comment works
+      "child1": {
+        "num": 8080
+      },
+      "child2": {
+      /*
+       multi-line
+       comment in-between lines
+       */
+      "grandchild": { /* end of line at object opening */
+
+      "string": "string"
+      }
+    },
+      "child3": {
+      /* multi-line
+       * comment with topline
+       and inconsistent line
+       and bottom line */
+        "num": 9000
+      }
+    },
+    "small_object_array": [
+      {
+        "num": 1
+      },
+      // inbetween elements
+      {
+      // first line of object
+      "id": 2 // same line as field
+      /* last line of object */
+      }
+    ],
+    "big_object_array": [
+        {
+          "num": 1,
+        // inside object
+        "string": "string",
+        "bool": true
+        },
+        // inbetween elements
+        {
+        "id": 2,
+        /* inside of object element */
+        "string": "string",
+        "bool": true
+        }
+      ]
+    }
+  

@@ -1,0 +1,346 @@
+# TOML and HCL Format Support
+
+**ID**: REQ-005  
+**Status**: Proposed  
+**Priority**: High  
+**Version**: 1.2.0
+
+## Description
+
+Add TOML and HCL as supported input and output formats. Focus on JSON-compatible subsets that enable one-to-one conversions.
+
+## Rationale
+
+- **TOML** is widely used for configuration files (Cargo.toml, pyproject.toml, etc.)
+- **HCL** is the standard for Terraform and HashiCorp tools
+- Both formats are more human-friendly than JSON
+- DevOps teams frequently need to convert between these formats
+- Complements existing JSON, YAML, XML support
+
+## Format Characteristics
+
+### TOML
+**Strengths**:
+- Native comments support
+- No nested quote hell
+- Clear key-value syntax
+- Native date/time types
+- Table (object) syntax is clean
+
+**JSON Compatibility**:
+- ✅ Objects → Tables
+- ✅ Arrays → Arrays
+- ✅ Strings, Numbers, Booleans
+- ✅ Nested structures
+- ⚠️ TOML dates → JSON strings
+- ⚠️ Inline tables vs standard tables
+
+**Example**:
+```toml
+# User configuration
+[user]
+name = "Alice"
+age = 30
+active = true
+
+[[users.roles]]
+name = "admin"
+```
+
+### HCL
+**Strengths**:
+- Native comments support
+- Block syntax for nested structures
+- Expression language
+- Terraform compatibility
+
+**JSON Compatibility**:
+- ✅ Objects → Blocks
+- ✅ Arrays → Lists
+- ✅ Strings, Numbers, Booleans
+- ✅ Maps
+- ⚠️ Expressions need evaluation
+- ⚠️ Block labels vs JSON keys
+
+**Example**:
+```hcl
+# User configuration
+user {
+  name = "Alice"
+  age = 30
+  active = true
+}
+
+resource "aws_instance" "example" {
+  ami = "ami-123456"
+  instance_type = "t2.micro"
+}
+```
+
+## Acceptance Criteria
+
+### TOML Support
+
+**Input (TOML → JSON)**:
+- ✅ Parse TOML files
+- ✅ Convert to JSON intermediate representation
+- ✅ Preserve comments (as per REQ-002)
+- ✅ Handle TOML tables as JSON objects
+- ✅ Handle TOML arrays as JSON arrays
+- ⚠️ Convert TOML dates to ISO-8601 strings
+
+**Output (JSON → TOML)**:
+- ✅ Generate valid TOML
+- ✅ Use tables for nested objects
+- ✅ Preserve key order (REQ-001)
+- ✅ Preserve comments (REQ-002)
+- ✅ Use inline tables for small objects
+- ✅ Use array of tables for arrays of objects
+
+### HCL Support
+
+**Input (HCL → JSON)**:
+- ✅ Parse HCL files
+- ✅ Convert blocks to nested objects
+- ✅ Preserve comments
+- ✅ Handle lists and maps
+- ⚠️ Simple expression evaluation only
+- ⚠️ Variables and functions → strings
+
+**Output (JSON → HCL)**:
+- ✅ Generate valid HCL
+- ✅ Use blocks for nested structures
+- ✅ Preserve comments
+- ✅ Clean formatting
+
+### Format Detection
+- `.toml` extension → TOML
+- `.tf`, `.hcl` extension → HCL
+- Content-based detection (TOML starts with `[` or `key =`)
+
+## Implementation
+
+### Dependencies
+```toml
+[dependencies]
+toml = "0.8"           # TOML parsing and generation
+hcl-rs = "0.18"        # HCL parsing (or hcl-edit)
+# Alternative: hcl-edit for better preservation
+```
+
+### Integration Points
+
+**Extend Format enum**:
+```rust
+enum Format {
+    Json,
+    Yaml,
+    Xml,
+    Toml,   // NEW
+    Hcl,    // NEW
+}
+```
+
+**Parse functions**:
+```rust
+Format::Toml => {
+    toml::from_str(data).context("Failed to parse TOML input")
+}
+Format::Hcl => {
+    hcl::from_str(data).context("Failed to parse HCL input")
+}
+```
+
+**Serialize functions**:
+```rust
+Format::Toml => {
+    toml::to_string_pretty(value).context("Failed to serialize to TOML")
+}
+Format::Hcl => {
+    hcl::to_string(value).context("Failed to serialize to HCL")
+}
+```
+
+## Use Cases
+
+### 1. Cargo.toml → package.json
+```bash
+oto -i Cargo.toml -o package.json
+```
+
+### 2. Terraform → YAML (for GitOps)
+```bash
+oto -i main.tf -o config.yaml
+```
+
+### 3. TOML → JSON → XML (full chain)
+```bash
+oto -i config.toml | oto -t xml
+```
+
+### 4. Convert all configs to YAML
+```bash
+for file in *.toml; do
+  oto -i "$file" -o "${file%.toml}.yaml"
+done
+```
+
+## Limitations
+
+### TOML-Specific
+
+**Dates**:
+- TOML has native date types
+- Will convert to ISO-8601 strings in JSON
+- Round-trip: `2025-10-11` → `"2025-10-11"` (loses type)
+
+**Table Headers**:
+- TOML `[section]` vs nested JSON objects
+- Must choose between inline tables and full tables
+
+**Multi-line Strings**:
+- TOML has `'''multi-line'''` syntax
+- Convert to regular strings in JSON
+
+### HCL-Specific
+
+**Expressions**:
+- HCL supports `var.name`, `count.index`, etc.
+- Only simple literals supported initially
+- Complex expressions → strings with warning
+
+**Block Labels**:
+- `resource "aws_instance" "foo"` has 2 labels
+- Map to nested structure or flatten?
+
+**Functions**:
+- `file()`, `jsonencode()`, etc.
+- Cannot evaluate without Terraform context
+- Keep as strings or skip?
+
+## Test Coverage
+
+### TOML Tests
+```rust
+#[test]
+fn test_toml_to_json() {
+    let toml = r#"
+        [package]
+        name = "oto"
+        version = "1.2.0"
+    "#;
+    // Assert conversion works
+}
+
+#[test]
+fn test_json_to_toml() {
+    let json = r#"{"package": {"name": "oto", "version": "1.2.0"}}"#;
+    // Assert valid TOML generated
+}
+
+#[test]
+fn test_toml_comments_preserved() {
+    // Test comment preservation through TOML→JSON→TOML
+}
+```
+
+### HCL Tests
+```rust
+#[test]
+fn test_hcl_to_json() {
+    let hcl = r#"
+        resource "aws_instance" "example" {
+            ami = "ami-123"
+        }
+    "#;
+    // Assert conversion works
+}
+
+#[test]
+fn test_hcl_blocks_to_nested_json() {
+    // Test nested block structures
+}
+```
+
+## Migration Path
+
+### For Existing Users
+- No breaking changes to existing formats
+- New formats are additive
+- Format auto-detection remains backward compatible
+
+### Documentation Updates
+- Add TOML and HCL to README
+- Add conversion examples
+- Document limitations clearly
+
+## Dependencies Analysis
+
+### TOML Crates
+**Option 1: `toml` (0.8)** ✅ Recommended
+- Most popular, well-maintained
+- Good serde integration
+- Supports TOML 1.0 spec
+
+**Option 2: `toml_edit`**
+- Preserves formatting better
+- More complex API
+- Good for round-trip edits
+
+### HCL Crates
+**Option 1: `hcl-rs` (0.18)** ✅ Recommended
+- Most complete HCL parser
+- Supports HCL2 syntax
+- serde integration
+
+**Option 2: `hcl-edit`**
+- Preserves formatting
+- Newer, less mature
+
+**Option 3: `hcl-primitives`**
+- Lower-level
+- More control, more work
+
+## Success Metrics
+
+- ✅ Parse common TOML config files (Cargo.toml, pyproject.toml)
+- ✅ Parse basic Terraform HCL files
+- ✅ Generate valid TOML/HCL output
+- ✅ Comments preserved (requires REQ-002 implemented)
+- ✅ Round-trip conversions maintain data
+- ✅ All existing tests still pass
+- ✅ 10+ new tests for TOML/HCL
+
+## Estimated Effort
+
+**TOML Support**: 2-3 hours
+- Simple integration with `toml` crate
+- Testing and examples
+
+**HCL Support**: 3-4 hours
+- More complex due to blocks and expressions
+- Need to decide on block→JSON mapping
+- Testing and examples
+
+**Total**: 5-7 hours
+
+## Priority
+
+**High** - These are valuable additions that:
+- Expand oto's usefulness significantly
+- Are commonly requested in config file tools
+- Leverage existing infrastructure (comment support from REQ-002)
+- Fit naturally into the existing architecture
+
+## Related Requirements
+
+- REQ-001: Order Preservation (must work with TOML/HCL)
+- REQ-002: Comment Support (essential for config files)
+- REQ-003, REQ-004: XML features (less relevant)
+
+## Recommendation
+
+✅ **APPROVE** - Add TOML and HCL support in v1.2.0
+
+Both formats are excellent additions that will make oto more useful for real-world configuration management tasks.
+

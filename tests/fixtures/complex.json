@@ -6,6 +6,7 @@
     "author": "oto test suite"
   },
   "configuration": {
+    // this comment works
     "server": {
       "host": "localhost",
       "port": 8080,
@@ -13,8 +14,13 @@
       "timeout": 30
     },
     "database": {
-      "primary": {
-        "host": "db1.example.com",
+    /*
+     this comment does
+     not work
+     */
+    "primary": {
+    /* this comment incorrectly repeats, appearing in server, primary and replica */
+     "host": "db1.example.com",
         "port": 5432,
         "name": "main_db"
       },
@@ -39,9 +45,12 @@
       "roles": ["admin", "user"],
       "active": true
     },
+    // this comment does not work
+
     {
-      "id": 2,
-      "username": "bob",
+    "id": 2,
+    /* this comment (incorrectly) appears in every element */
+    "username": "cam",
       "email": "bob@example.com",
       "roles": ["user"],
       "active": true

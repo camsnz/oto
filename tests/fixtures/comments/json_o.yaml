@@ -1,0 +1,22 @@
+alpha:
+  # this comment works
+  child1:
+    num: 8080
+  child2:
+    grandchild:
+      string: string
+  child3:
+    num: 9000
+small_object_array:
+- num: 1
+- id: 2
+big_object_array:
+- num: 1
+  string: string
+  bool: true
+# inbetween elements
+- id: 2
+  # inside object
+  ## inside of object element
+  string: string
+  bool: true

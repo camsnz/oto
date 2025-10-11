@@ -1,0 +1,7 @@
+{
+  /* User configuration */
+  "user": "alice",
+  /* Port number */
+  "port": 8080
+}
+

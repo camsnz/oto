@@ -1,0 +1,19 @@
+# Nmap 7.98 scan initiated Sat Oct 11 18:45:23 2025 as: nmap -p 5900-5905,3283 --open -sV -T4 --script=vnc-info -oA vnc-ard-scan 192.168.86.0/24
+Nmap scan report for 192.168.86.35
+Host is up (0.094s latency).
+Not shown: 5 closed tcp ports (reset)
+PORT     STATE SERVICE       VERSION
+3283/tcp open  netassistant?
+5900/tcp open  vnc           Apple remote desktop vnc
+| vnc-info: 
+|   Protocol version: 3.889
+|   Security types: 
+|     Apple Remote Desktop (30)
+|     Unknown security type (33)
+|     Unknown security type (36)
+|_    Mac OS X security type (35)
+MAC Address: 32:79:D5:61:1D:F3 (Unknown)
+Service Info: OS: Mac OS X; CPE: cpe:/o:apple:mac_os_x
+
+Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .
+# Nmap done at Sat Oct 11 18:45:37 2025 -- 256 IP addresses (11 hosts up) scanned in 14.33 seconds

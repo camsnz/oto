@@ -10,9 +10,10 @@ fn oto_cmd() -> Command {
     Command::cargo_bin("oto").unwrap()
 }
 
-/// Helper to parse JSON preserving order
+/// Helper to parse JSON preserving order (supports JSON5)
 fn parse_json_ordered(json: &str) -> serde_json::Value {
-    serde_json::from_str(json).unwrap()
+    // Try json5 first (supports comments), fall back to strict JSON
+    json5::from_str(json).or_else(|_| serde_json::from_str(json)).unwrap()
 }
 
 #[test]
@@ -183,6 +184,7 @@ fn test_auto_detect_input_format_yaml() {
     // First create a YAML file
     let mut cmd = oto_cmd();
     cmd.write_stdin(COMPLEX_JSON)
+        .arg("-f").arg("json")
         .arg("-t").arg("yaml")
         .arg("-o").arg(&yaml_path);
     cmd.assert().success();
@@ -212,6 +214,7 @@ fn test_preserve_array_order() {
     // JSON -> YAML
     let mut cmd = oto_cmd();
     cmd.write_stdin(json_with_ordered_array)
+        .arg("-f").arg("json")
         .arg("-t").arg("yaml")
         .arg("-o").arg(&yaml_path);
     cmd.assert().success();
@@ -252,6 +255,7 @@ fn test_preserve_object_key_order() {
     // JSON -> YAML
     let mut cmd = oto_cmd();
     cmd.write_stdin(json_with_specific_order)
+        .arg("-f").arg("json")
         .arg("-t").arg("yaml")
         .arg("-o").arg(&yaml_path);
     cmd.assert().success();
@@ -298,6 +302,7 @@ fn test_nested_structure_preservation() {
     // JSON -> YAML -> JSON
     let mut cmd = oto_cmd();
     cmd.write_stdin(nested_json)
+        .arg("-f").arg("json")
         .arg("-t").arg("yaml")
         .arg("-o").arg(&yaml_path);
     cmd.assert().success();
@@ -335,6 +340,7 @@ fn test_complex_data_types() {
     // JSON -> YAML -> JSON
     let mut cmd = oto_cmd();
     cmd.write_stdin(complex_types)
+        .arg("-f").arg("json")
         .arg("-t").arg("yaml")
         .arg("-o").arg(&yaml_path);
     cmd.assert().success();
@@ -399,6 +405,7 @@ fn test_full_complex_roundtrip_all_formats() {
     let yaml_path = temp_dir.path().join("step1.yaml");
     let mut cmd = oto_cmd();
     cmd.write_stdin(COMPLEX_JSON)
+        .arg("-f").arg("json")
         .arg("-t").arg("yaml")
         .arg("-o").arg(&yaml_path);
     cmd.assert().success();
@@ -422,6 +429,7 @@ fn test_full_complex_roundtrip_all_formats() {
     let xml_path = temp_dir.path().join("simple.xml");
     let mut cmd = oto_cmd();
     cmd.write_stdin(simple_json)
+        .arg("-f").arg("json")
         .arg("-t").arg("xml")
         .arg("-o").arg(&xml_path);
     cmd.assert().success();

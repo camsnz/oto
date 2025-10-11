@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root>
+  <!--
+  This is a longer
+  explanation spanning
+  multiple lines
+  -->
+  <config type="bool">true</config>
+</root>

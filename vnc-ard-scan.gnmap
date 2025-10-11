@@ -1,0 +1,4 @@
+# Nmap 7.98 scan initiated Sat Oct 11 18:45:23 2025 as: nmap -p 5900-5905,3283 --open -sV -T4 --script=vnc-info -oA vnc-ard-scan 192.168.86.0/24
+Host: 192.168.86.35 ()	Status: Up
+Host: 192.168.86.35 ()	Ports: 3283/open/tcp//netassistant?///, 5900/open/tcp//vnc//Apple remote desktop vnc/	Ignored State: closed (5)
+# Nmap done at Sat Oct 11 18:45:37 2025 -- 256 IP addresses (11 hosts up) scanned in 14.33 seconds

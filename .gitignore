@@ -22,3 +22,4 @@ tests/output/
 !docs/**/*.req
 !docs/**/*.llm
 
+tmp/

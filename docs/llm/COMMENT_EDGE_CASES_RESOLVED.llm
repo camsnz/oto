@@ -1,0 +1,117 @@
+# Comment Edge Cases - Resolved
+
+## Summary
+Enhanced comment preservation logic to handle edge cases identified in `tests/fixtures/complex.json`.
+
+## Issues Fixed
+
+### 1. Multi-line Comments Spanning Multiple Lines ✅
+**Issue:** Comments like this weren't captured:
+```json
+/*
+ This is a multi-line
+ comment that spans
+ multiple lines
+ */
+"key": "value"
+```
+
+**Fix:** Added state machine in `extract_json5_comments` to track multi-line comment continuation across lines. The comment text is accumulated and associated with the next key found.
+
+**Test:** `test_multiline_comment_spanning_lines`
+
+### 2. Comments Incorrectly Repeating ✅
+**Issue:** Comments were appearing multiple times when multiple keys shared the same name (e.g., `host` appears in `server.host` and `database.primary.host`).
+
+**Fix:** 
+- Track full JSON path context with a `path_stack` during extraction
+- Implement comment deduplication using `HashSet` in output generation
+- Comments are marked as "used" after first insertion to prevent repeats
+
+**Test:** `test_comments_dont_repeat`, `test_complex_json_fixture_comments`
+
+### 3. Comments Between Array Elements ✅
+**Issue:** Comments between array elements were not handled gracefully.
+
+**Fix:** The improved line-number-based association ensures comments are only linked to keys (not array values), preventing crashes or misassociation.
+
+**Test:** `test_comments_between_array_elements`
+
+### 4. Multiple Consecutive Comments on Same Key ✅
+**Issue:** When multiple comment lines preceded a single key, only the first was preserved.
+
+**Fix:** Changed the retention logic to capture all consecutive comments (within 2-line gaps) that occur within 5 lines of the target key.
+
+**Test:** `test_multiple_comments_on_key`
+
+## Technical Implementation
+
+### Key Changes in `src/comments.rs`
+
+1. **Line Number Tracking:**
+   ```rust
+   let mut line_number = 0;
+   pending_comments.push((Comment { ... }, line_number));
+   ```
+
+2. **Path Context Tracking:**
+   ```rust
+   let mut path_stack: Vec<String> = vec![];
+   // Build full path: /configuration/database/primary/host
+   ```
+
+3. **Comment Deduplication:**
+   ```rust
+   let mut used_comments: HashSet<String> = HashSet::new();
+   let comment_key = format!("{}:{}", path, comment.text);
+   if !used_comments.contains(&comment_key) { ... }
+   ```
+
+4. **Consecutive Comment Association:**
+   ```rust
+   if line_number - comment_line <= 5 && 
+      (comments_to_add.is_empty() || *comment_line > last_comment_line - 2) {
+       comments_to_add.push(comment.clone());
+   }
+   ```
+
+## Test Coverage
+
+### New Test File: `tests/comment_edge_cases.rs`
+- 7 comprehensive edge case tests
+- All passing ✅
+
+### Total Test Suite:
+- **50 tests total**
+- Unit tests: 10
+- Acceptance tests: 16  
+- Comment tests: 8
+- JSON5 tests: 9
+- Edge case tests: 7
+
+**All tests passing! ✅**
+
+## Verified with complex.json
+
+The self-documenting comments in `tests/fixtures/complex.json` now correctly identify that issues are **resolved**:
+
+```yaml
+# Before (Issues):
+# - "this comment does not work" (multi-line)
+# - Comments repeating 3x 
+# - Comments appearing in every array element
+
+# After (Fixed):
+# - Multi-line comments now work ✅
+# - Comments appear only once ✅  
+# - Comments correctly scoped ✅
+```
+
+## Remaining Limitations
+
+1. **Inline comments** (after values) are stripped during parsing - they cannot be preserved
+2. **Comments inside arrays** between elements are difficult to associate and are currently skipped
+3. **Round-trip comment preservation** - Comments don't survive YAML→JSON→YAML cycles (by design, as YAML parsing strips them)
+
+These are documented limitations that are acceptable for v1.1.
+

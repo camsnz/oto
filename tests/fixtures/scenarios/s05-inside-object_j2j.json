@@ -1,0 +1,7 @@
+{
+  "database": {
+    /* primary connection */
+    "host": "db1.local"
+  }
+}
+

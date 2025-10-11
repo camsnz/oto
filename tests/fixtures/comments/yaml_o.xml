@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root>
+  <alpha>
+    <child1>
+      <num type="num">8080</num>
+    </child1>
+    <child2>
+      <grandchild>
+        <string type="str">string</string>
+      </grandchild>
+    </child2>
+    <child3>
+      <num type="num">9000</num>
+    </child3>
+  </alpha>
+  <small_object_array list="true" type="obj">
+    <i>
+      <num type="num">1</num>
+    </i>
+    <i>
+      <id type="num">2</id>
+    </i>
+  </small_object_array>
+  <big_object_array list="true" type="obj">
+    <i>
+      <num type="num">1</num>
+      <string type="str">string</string>
+      <bool type="bool">true</bool>
+    </i>
+    <i>
+      <id type="num">2</id>
+      <string type="str">string</string>
+      <bool type="bool">true</bool>
+    </i>
+  </big_object_array>
+</root>
