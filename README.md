@@ -1,11 +1,34 @@
 # oto - One To One
 
-A CLI tool for converting between YAML, JSON, and XML formats with one-to-one mappings.
+A versatile CLI tool and library for converting between YAML, JSON, and XML formats with order preservation and comment support.
 
-**Version 1.1** adds:
+**Version 2.0** features:
 - 🎨 **JSON5 support** - JSON with comments, trailing commas, and unquoted keys
-- 🏷️ **XML type attributes** - Explicit types (`type="num|str|bool"`) for accurate round-trips
-- 📋 **XML array mapping** - Structured arrays with `<i>` elements and type information
+- 💬 **Comment preservation** - Maintains comments across format conversions
+- 🏗️ **Library interface** - Use OTO as a Rust library in your projects
+- 🎯 **Modular architecture** - Clean, maintainable codebase with subcommands
+- 🌍 **Cross-platform** - Prebuilt binaries for Linux, Windows, and macOS
+
+## Installation
+
+### Prebuilt Binaries
+
+Download the latest release for your platform from the [releases page](https://github.com/yourusername/oto/releases):
+
+- **Linux x86_64**: `oto-*-x86_64-unknown-linux-gnu.tar.gz`
+- **Windows x86_64**: `oto-*-x86_64-pc-windows-msvc.zip`
+- **macOS Apple Silicon**: `oto-*-aarch64-apple-darwin.tar.gz`
+- **macOS Intel**: `oto-*-x86_64-apple-darwin.tar.gz`
+
+### From Source
+
+```bash
+# Install from crates.io (once published)
+cargo install oto
+
+# Or install from local source
+cargo install --path .
+```
 
 ## Quick Start
 
@@ -17,9 +40,14 @@ cargo build
 
 # Release build (optimized)
 cargo build --release
+
+# Cross-compile for all platforms (requires 'cross')
+./build-all.sh
 ```
 
 Binary location: `target/release/oto` (or `target/debug/oto`)
+
+For detailed build instructions including cross-compilation, see [BUILD.md](BUILD.md).
 
 ### Test
 
@@ -37,21 +65,25 @@ cargo test --test acceptance_tests
 ### Run
 
 ```bash
-# Basic conversion
-echo '{"name": "Alice"}' | ./target/release/oto -t yaml
+# Basic conversion (note: 'convert' subcommand required in v2.0)
+echo '{"name": "Alice"}' | ./target/release/oto convert -f json -t yaml
 
 # File conversion
-./target/release/oto -i input.json -o output.yaml
+./target/release/oto convert -i input.json -o output.yaml
 
 # Install system-wide, then use directly
 cargo install --path .
-oto -i config.yaml -o config.json
+oto convert -i config.yaml -o config.json
+
+# Get help
+oto --help
+oto convert --help
 ```
 
 ## Usage
 
 ```bash
-oto [OPTIONS]
+oto <COMMAND> [OPTIONS]
 ```
 
 ### Options

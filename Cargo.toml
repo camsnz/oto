@@ -2,6 +2,20 @@
 name = "oto"
 version = "0.1.0"
 edition = "2021"
+authors = ["OTO Contributors"]
+description = "One To One - Convert between YAML, JSON, and XML formats with order preservation and comment support"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/yourusername/oto"
+keywords = ["json", "yaml", "xml", "converter", "cli"]
+categories = ["command-line-utilities", "development-tools"]
+
+[lib]
+name = "oto"
+path = "src/lib.rs"
+
+[[bin]]
+name = "oto"
+path = "src/main.rs"
 
 [dependencies]
 clap = { version = "4.5", features = ["derive"] }
@@ -18,3 +32,10 @@ thiserror = "1.0"
 tempfile = "3.10"
 assert_cmd = "2.0"
 predicates = "3.1"
+
+[profile.release]
+opt-level = 3        # Maximum optimization
+lto = "thin"         # Link-time optimization (thin is faster than "fat", still effective)
+codegen-units = 16   # Balance between compile time and runtime performance
+strip = true         # Strip symbols for smaller binary
+panic = "abort"      # Smaller binary, faster panic handling
