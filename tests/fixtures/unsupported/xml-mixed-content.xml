@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Mixed Content - Elements containing both text and child elements -->
+<root>
+  <!-- Simple mixed content -->
+  <paragraph>
+    This is some text with an <emphasis>emphasized word</emphasis> in the middle.
+  </paragraph>
+  
+  <!-- Complex mixed content (common in HTML-like structures) -->
+  <article>
+    <title>Article Title</title>
+    The article begins with this introduction. 
+    <note>This is an important note</note>
+    And continues with more text here.
+    <author>John Doe</author>
+    Written on a sunny day.
+  </article>
+  
+  <!-- Mixed content with multiple text nodes -->
+  <sentence>
+    The <adjective>quick</adjective> brown <noun>fox</noun> jumps over the <adjective>lazy</adjective> <noun>dog</noun>.
+  </sentence>
+  
+  <!-- Mixed content in list items -->
+  <list>
+    <item>Plain text item</item>
+    <item>Item with <strong>bold</strong> text</item>
+    <item>Before <code>inline code</code> after</item>
+    <item>Multiple <em>emphasis</em> and <strong>strong</strong> tags</item>
+  </list>
+  
+  <!-- Deeply nested mixed content -->
+  <document>
+    This is the preamble.
+    <section id="1">
+      Section text before subsection.
+      <subsection>
+        Subsection with <highlight>highlighted</highlight> content.
+      </subsection>
+      More section text after subsection.
+    </section>
+    Document conclusion.
+  </document>
+  
+  <!-- Mixed content with special formatting -->
+  <formatted>
+    This text contains <sup>superscript</sup> and <sub>subscript</sub> elements.
+    Mathematical formula: E = mc<sup>2</sup>.
+    Chemical formula: H<sub>2</sub>O.
+  </formatted>
+  
+  <!-- Mixed content that looks like data but has inline markup -->
+  <description>
+    The product <productName>Widget Pro</productName> costs <price currency="USD">99.99</price> 
+    and is available in <color>red</color>, <color>blue</color>, and <color>green</color>.
+  </description>
+  
+  <!-- Mixed content with whitespace sensitivity -->
+  <code>
+    function <name>example</name>() {
+      return <value>42</value>;
+    }
+  </code>
+  
+  <!-- Edge case: text nodes separated by comments -->
+  <mixed_with_comments>
+    Text before <!-- comment --> text after
+    <element>child</element>
+    final text
+  </mixed_with_comments>
+</root>
+

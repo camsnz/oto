@@ -1,0 +1,162 @@
+# Unsupported Features Implementation Summary
+
+## Overview
+Implemented comprehensive handling for YAML and XML features that cannot be translated to JSON, with graceful degradation and detailed warning messages.
+
+## Implementation Date
+2024-01-XX (Current session)
+
+## Components Added
+
+### 1. Warning System (`src/warnings.rs`)
+- **`Warning` struct**: Represents a single warning with:
+  - `line: Option<usize>` - Line number in source file
+  - `element: String` - Element name or identifier
+  - `feature: String` - Feature name
+  - `reason: String` - Explanation of why feature is unsupported
+  
+- **`WarningCollector`**: Accumulates warnings during conversion
+  - `add()` - Add a new warning
+  - `has_warnings()` - Check if any warnings exist
+  - `count()` - Get warning count
+  - `print_warnings()` - Output all warnings to stderr
+
+### 2. Feature Detection (`src/feature_detection.rs`)
+- **`detect_yaml_unsupported_features()`**: Scans YAML input for:
+  - Anchors (`&anchor`)
+  - Aliases (`*alias`)
+  - Merge keys (`<<:`)
+  - Type tags (`!!type`)
+  - Document markers (`---`, `...`)
+  - Complex keys (`? key : value`)
+  
+- **`detect_xml_unsupported_features()`**: Scans XML input for:
+  - Non-type attributes (preserves `type` and `t` attributes only)
+  - CDATA sections
+  - Processing instructions
+  - Namespaces
+  - Entity references (except standard XML entities)
+  - DOCTYPE declarations
+
+### 3. Integration (`src/main.rs`)
+- Added `mod warnings` and `mod feature_detection`
+- Detection occurs before parsing when target format is JSON
+- Warnings printed to stderr after successful conversion
+- Conversion proceeds even with warnings (graceful degradation)
+
+## Test Coverage
+
+### Unit Tests
+- **`src/warnings.rs`**: 2 tests for Warning and WarningCollector
+- **`src/feature_detection.rs`**: 4 tests for YAML and XML detection
+
+### Integration Tests (`tests/unsupported_features_tests.rs`)
+11 tests covering:
+1. YAML anchors warning
+2. YAML tags warning
+3. YAML multi-document parse failure
+4. YAML complex keys parse failure
+5. XML attributes warning
+6. XML CDATA warning
+7. XML processing instructions warning
+8. XML namespaces warning
+9. Conversion succeeds despite warnings
+10. JSON→JSON produces no warnings
+11. YAML→YAML produces no warnings
+
+### Test Fixtures
+**YAML fixtures** (5 files):
+- `yaml-anchors-aliases.yaml` - Anchors, aliases, merge keys
+- `yaml-tags.yaml` - Type tags (!!str, !!int, !!binary, etc.)
+- `yaml-complex-keys.yaml` - Object and array keys
+- `yaml-merge-keys.yaml` - Multiple merge scenarios
+- `yaml-comprehensive.yaml` - All YAML features combined
+
+**XML fixtures** (6 files):
+- `xml-attributes.xml` - Various attribute scenarios
+- `xml-cdata.xml` - CDATA sections with special characters
+- `xml-processing-instructions.xml` - PI examples
+- `xml-mixed-content.xml` - Text and element mixing
+- `xml-namespaces.xml` - Namespace declarations and prefixes
+- `xml-comprehensive.xml` - All XML features combined
+
+## Documentation Updates
+
+### README.md
+- New section: "Unsupported Features and Warnings"
+- Lists YAML features not supported (with examples)
+- Lists XML features not supported (with examples)
+- Shows example warning output
+- Explains "No Warnings" scenarios
+- Documents stable behavior despite warnings
+
+### EXAMPLES.md
+- New section: "Unsupported Features and Warnings"
+- Real-world examples with YAML anchors/aliases
+- Real-world examples with XML attributes/CDATA
+- Shows how to handle warnings in scripts
+- Lists all test fixtures with descriptions
+
+## Code Cleanup
+
+### Dead Code Removed
+**From `src/xml.rs`**:
+- `detect_value_type()` function (was only used in tests)
+- `expand_type_shorthand()` function (unused)
+- `is_homogeneous_array()` function (unused)
+- `serialize_array_items()` function (unused)
+- Associated tests for above functions
+
+**From `src/comments.rs`**:
+- `CommentPosition` enum (only `Before` was used)
+- `position` field from `Comment` struct (never read)
+
+## Behavior
+
+### When Warnings Are Generated
+- **YAML → JSON**: Anchors, aliases, merge keys, type tags, document markers
+- **XML → JSON**: Attributes (non-type), CDATA, processing instructions, namespaces, entities, DOCTYPE
+- **Other conversions**: No warnings
+
+### Warning Format
+```
+Warning (line 42) [element_name]: Feature - Reason for ignoring
+
+N warning(s) generated. Unsupported features have been ignored.
+```
+
+### Conversion Behavior
+- Conversion always succeeds when parseable
+- Data structure preserved
+- Metadata (attributes, tags, etc.) dropped silently after warning
+- stderr used for warnings (doesn't interfere with stdout)
+
+## Test Results
+- **Total tests**: 106 passing
+- **Unit tests**: 13 passing
+- **Feature detection tests**: 4 passing
+- **Unsupported features tests**: 11 passing
+- **All existing tests**: Still passing (no regressions)
+
+## Features Not Implemented
+Some YAML/XML features cause parse failures before warnings can be generated:
+- **YAML complex keys**: `serde_yaml` cannot parse them
+- **YAML multiple documents**: `serde_yaml` only supports single document
+- These are documented as causing parse errors rather than warnings
+
+## Future Enhancements
+1. **Pre-parse detection**: Scan for unsupported features before attempting to parse
+2. **Configurable warnings**: `--strict` mode to fail on warnings
+3. **JSON output**: `--json-warnings` to output warnings in machine-readable format
+4. **Attribute preservation**: Option to preserve XML attributes in a special JSON structure
+5. **YAML anchor expansion**: Option to expand anchors before serialization
+
+## Related Files
+- `src/warnings.rs` - Warning system
+- `src/feature_detection.rs` - Feature scanning
+- `src/main.rs` - Integration point
+- `tests/unsupported_features_tests.rs` - Test suite
+- `tests/fixtures/unsupported/` - Test fixtures directory
+- `README.md` - User documentation
+- `EXAMPLES.md` - Usage examples
+

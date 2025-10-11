@@ -1,0 +1,70 @@
+# YAML Merge Keys - Not supported in JSON
+# The << merge key allows combining multiple mappings
+
+# Define base configurations
+base: &base
+  name: base_config
+  timeout: 30
+  retries: 3
+
+security: &security
+  ssl: true
+  verify: true
+  auth_required: true
+
+logging: &logging
+  level: info
+  file: /var/log/app.log
+  rotate: daily
+
+# Merge single mapping
+production:
+  <<: *base
+  environment: production
+  timeout: 60  # Override base timeout
+
+# Merge multiple mappings (order matters - later takes precedence)
+api_server:
+  <<: [*base, *security, *logging]
+  environment: production
+  port: 8443
+
+# Complex merge with overrides
+database:
+  <<: *base
+  <<: *security
+  host: db.example.com
+  port: 5432
+  ssl: false  # Override security ssl
+
+# Nested merge keys
+services:
+  web:
+    <<: *base
+    <<: *logging
+    type: web_server
+    
+  api:
+    <<: *base
+    <<: *security
+    type: api_server
+    
+  worker:
+    <<: *base
+    type: background_worker
+
+# Multiple levels of merge
+defaults: &defaults
+  <<: *base
+  <<: *logging
+  region: us-east-1
+
+regional_config:
+  us_west:
+    <<: *defaults
+    region: us-west-1
+    
+  eu_central:
+    <<: *defaults
+    region: eu-central-1
+

@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<?xml-stylesheet type="text/xsl" href="style.xsl"?>
+<!DOCTYPE root [
+  <!ENTITY copyright "Copyright &#169; 2024">
+  <!ENTITY nbsp "&#160;">
+]>
+<!-- Comprehensive XML features not supported in JSON -->
+<root xmlns="http://example.com/default" 
+      xmlns:app="http://example.com/app"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://example.com/default schema.xsd">
+  
+  <!-- Namespaced elements -->
+  <app:metadata version="1.0" created="2024-01-15">
+    <app:author id="123">John Doe</app:author>
+    <app:category>technical</app:category>
+  </app:metadata>
+  
+  <!-- Entity references -->
+  <copyright_notice>&copyright;</copyright_notice>
+  <spacing>Word1&nbsp;Word2&nbsp;Word3</spacing>
+  
+  <!-- Mixed content with attributes and CDATA -->
+  <article lang="en" published="2024-01-15" status="draft">
+    The article begins with <emphasis level="high">important</emphasis> information.
+    
+    <code_sample language="python">
+      <![CDATA[
+def hello():
+    print("Hello <World>")
+    return True if x > 0 else False
+      ]]>
+    </code_sample>
+    
+    More text with &copyright; entity.
+  </article>
+  
+  <!-- Processing instructions mixed with content -->
+  <configuration>
+    <?app-config reload="true"?>
+    <setting name="timeout" unit="seconds">30</setting>
+    <?app-config validate="schema"?>
+    <setting name="retries">3</setting>
+  </configuration>
+  
+  <!-- Attributes on elements with complex children -->
+  <database type="postgresql" version="14.5" encrypted="true">
+    <connection host="localhost" port="5432" ssl="required">
+      <credentials>
+        <![CDATA[username=admin;password=secret]]>
+      </credentials>
+    </connection>
+    <pool min="5" max="20" timeout="30"/>
+  </database>
+  
+  <!-- Empty elements with attributes -->
+  <marker type="checkpoint" id="cp1" timestamp="2024-01-15T10:30:00Z"/>
+  <separator style="dashed"/>
+  
+  <!-- List with attributes on items -->
+  <users app:count="3">
+    <user id="1" role="admin" active="true">
+      <name>Alice</name>
+      Profile: <bio>Software <role>Engineer</role> with expertise</bio>
+    </user>
+    <user id="2" role="user" active="false">
+      <name>Bob</name>
+    </user>
+    <user id="3" role="guest">
+      <name>Charlie</name>
+    </user>
+  </users>
+  
+  <!-- Nested namespaces -->
+  <app:container>
+    <app:item type="primary">
+      <value>Item 1</value>
+      <app:metadata>
+        <app:tag>important</app:tag>
+      </app:metadata>
+    </app:item>
+  </app:container>
+  
+  <!-- Complex mixed content scenario -->
+  <rich_document>
+    <header>Document Header</header>
+    Body text starts here with <inline_note ref="1">footnote reference</inline_note> embedded.
+    
+    <section title="Section 1" number="1">
+      Section content with <term definition="def1">technical term</term> explained.
+      <subsection>
+        <?page-break?>
+        Subsection with <quote author="Einstein">quote text</quote> included.
+      </subsection>
+    </section>
+    
+    Conclusion text at the end.
+  </rich_document>
+  
+  <!-- Attribute with special characters -->
+  <data query="SELECT * FROM table WHERE x > 5 AND y < 10"
+        path="/root/path/to/resource"
+        json='{"key": "value", "number": 42}'>
+    Content here
+  </data>
+  
+  <!-- Comments interspersed -->
+  <block>
+    <!-- This is before -->
+    <element>Value</element>
+    <!-- This is between -->
+    <element>Another</element>
+    <!-- This is after -->
+  </block>
+</root>
+

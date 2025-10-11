@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- XML Attributes - Not supported in JSON (except for special type attributes) -->
+<root>
+  <!-- Elements with attributes -->
+  <person id="123" role="admin" active="true">
+    <name>Alice</name>
+    <age>30</age>
+  </person>
+  
+  <person id="456" role="user" active="false">
+    <name>Bob</name>
+    <age>25</age>
+  </person>
+  
+  <!-- Attributes with namespaces -->
+  <document xmlns:doc="http://example.com/doc" doc:version="1.0" doc:author="John">
+    <title>Sample Document</title>
+    <content>This is the content</content>
+  </document>
+  
+  <!-- Mixed attributes and content -->
+  <product sku="ABC123" category="electronics" stock="50">
+    <name>Laptop</name>
+    <price currency="USD" tax="included">999.99</price>
+    <specs screen="15.6" ram="16GB" storage="512GB" />
+  </product>
+  
+  <!-- Attributes on list items -->
+  <users>
+    <user id="1" status="active">
+      <username>alice</username>
+    </user>
+    <user id="2" status="inactive">
+      <username>bob</username>
+    </user>
+    <user id="3" status="active">
+      <username>charlie</username>
+    </user>
+  </users>
+  
+  <!-- Complex attribute scenarios -->
+  <config environment="production" debug="false" timeout="30">
+    <database host="db.example.com" port="5432" ssl="true">
+      <credentials encrypted="true">secret_hash</credentials>
+    </database>
+  </config>
+</root>
+

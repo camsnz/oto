@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- CDATA sections - Character data that should not be parsed -->
+<root>
+  <!-- Simple CDATA with special characters -->
+  <script>
+    <![CDATA[
+    function example() {
+      if (x < 10 && y > 5) {
+        return "Special chars: <, >, &, ', \"";
+      }
+    }
+    ]]>
+  </script>
+  
+  <!-- CDATA with XML-like content -->
+  <html_snippet>
+    <![CDATA[
+    <div class="container">
+      <h1>Title</h1>
+      <p>This is a paragraph with <strong>bold</strong> text.</p>
+    </div>
+    ]]>
+  </html_snippet>
+  
+  <!-- CDATA with JSON content -->
+  <json_data>
+    <![CDATA[
+    {
+      "name": "Alice",
+      "age": 30,
+      "tags": ["admin", "user"],
+      "active": true
+    }
+    ]]>
+  </json_data>
+  
+  <!-- CDATA with SQL query -->
+  <query>
+    <![CDATA[
+    SELECT * FROM users 
+    WHERE age > 18 AND status = 'active'
+    ORDER BY name;
+    ]]>
+  </query>
+  
+  <!-- Multiple CDATA sections in one element -->
+  <mixed>
+    Some text before
+    <![CDATA[<xml>content</xml>]]>
+    Some text between
+    <![CDATA[More <special> content]]>
+    Some text after
+  </mixed>
+  
+  <!-- CDATA with embedded CDATA markers (edge case) -->
+  <nested_cdata>
+    <![CDATA[
+    This contains the string ]]>]]&gt;<![CDATA[ in it
+    ]]>
+  </nested_cdata>
+  
+  <!-- CDATA with code examples -->
+  <code_example language="rust">
+    <![CDATA[
+    fn main() {
+      let x = vec![1, 2, 3];
+      println!("Vector: {:?}", x);
+    }
+    ]]>
+  </code_example>
+</root>
+

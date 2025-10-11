@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Processing Instructions - Instructions for the application processing the XML -->
+
+<!-- Stylesheet processing instruction -->
+<?xml-stylesheet type="text/xsl" href="style.xsl"?>
+
+<!-- Custom processing instructions -->
+<?xml-model href="schema.rng" type="application/xml" schematypens="http://relaxng.org/ns/structure/1.0"?>
+
+<root>
+  <!-- PHP processing instruction (common in PHP templates) -->
+  <content>
+    <?php echo "Hello World"; ?>
+  </content>
+  
+  <!-- Custom application instructions -->
+  <data>
+    <?app-config version="2.0" mode="production"?>
+    <value>42</value>
+  </data>
+  
+  <!-- Processing instruction for page breaks (common in document processing) -->
+  <document>
+    <section>First section content</section>
+    <?page-break?>
+    <section>Second section content</section>
+    <?page-break hard="true"?>
+    <section>Third section content</section>
+  </document>
+  
+  <!-- Instruction for conditional compilation -->
+  <features>
+    <?ifdef DEBUG?>
+    <debug_mode>enabled</debug_mode>
+    <?endif?>
+    
+    <?ifndef PRODUCTION?>
+    <test_mode>enabled</test_mode>
+    <?endif?>
+  </features>
+  
+  <!-- Multiple processing instructions -->
+  <metadata>
+    <?xml-security encrypt="true" algorithm="AES256"?>
+    <?xml-signature required="true"?>
+    <?xml-timestamp format="ISO8601"?>
+    <title>Secure Document</title>
+  </metadata>
+  
+  <!-- Processing instruction with no data -->
+  <marker>
+    Some content
+    <?bookmark?>
+    More content
+  </marker>
+  
+  <!-- Pi inside element -->
+  <config>
+    <setting>
+      <?override value="custom"?>
+      <name>timeout</name>
+      <value>30</value>
+    </setting>
+  </config>
+</root>
+

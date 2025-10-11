@@ -7,6 +7,8 @@ use std::path::PathBuf;
 
 mod xml;
 mod comments;
+mod warnings;
+mod feature_detection;
 
 #[derive(Parser, Debug)]
 #[command(name = "oto")]
@@ -113,6 +115,17 @@ fn main() -> Result<()> {
         comments::CommentMap::new()
     };
 
+    // Detect unsupported features when converting to JSON
+    let warnings = if to_format == Format::Json {
+        match from_format {
+            Format::Yaml => feature_detection::detect_yaml_unsupported_features(&input_data),
+            Format::Xml => feature_detection::detect_xml_unsupported_features(&input_data),
+            Format::Json => warnings::WarningCollector::new(), // JSON to JSON has no unsupported features
+        }
+    } else {
+        warnings::WarningCollector::new()
+    };
+
     // Parse input to intermediate JSON Value
     let value = parse_input(&input_data, from_format)?;
 
@@ -129,6 +142,9 @@ fn main() -> Result<()> {
 
     // Write output
     write_output(&args.output, &output_data)?;
+
+    // Print warnings to stderr
+    warnings.print_warnings();
 
     Ok(())
 }

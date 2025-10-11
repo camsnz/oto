@@ -107,36 +107,73 @@ cat config.yaml | oto -f yaml -t json | oto -f json -t xml
   - `.xml` files → XML
   - Default → JSON
 
-## Limitations
+## Unsupported Features and Warnings
 
-This tool only supports YAML, JSON, and XML features that have one-to-one mappings with JSON.
+`oto` focuses on features that have one-to-one mappings with JSON. When converting to JSON from YAML or XML, unsupported features are gracefully ignored and warnings are reported to stderr.
 
-### Format-Specific Limitations
+### YAML Features Not Supported
 
-**YAML**:
-- Custom tags, anchors, and aliases may not be preserved
-- YAML comments are preserved in YAML output but not across formats
+**Features that cause warnings:**
+- **Anchors & Aliases** (`&anchor`, `*alias`) - Values are expanded inline
+- **Merge Keys** (`<<:`) - Properties are expanded into the object
+- **Type Tags** (`!!str`, `!!int`, `!!binary`) - Converted to nearest JSON type
 
-**JSON/JSON5**:
-- ✅ JSON5 input is fully supported (comments, trailing commas, unquoted keys)
-- ⚠️ Comments in JSON5 are parsed but not preserved in output (v1.1 limitation)
-- ⚠️ Comment preservation across formats is planned for v1.2
+**Features that cause parse errors:**
+- **Complex Keys** (non-string keys) - `serde_yaml` cannot parse these
+- **Multiple Documents** (`---` separators) - Only single document YAML is supported
 
-**XML** (v1.1 format):
-- ✅ Type attributes provide accurate round-trips
-- ✅ Arrays use structured `<i>` element format
-- ⚠️ v1.0 XML files (without type attributes) are still parsed correctly
-- ⚠️ Complex nested arrays may have limitations
-- When converting to XML, objects with a single key use that key as the root element
-- Otherwise, structures are wrapped in a `<root>` element
+Example:
+```bash
+$ oto -i config.yaml -t json 2>&1 1>/dev/null
+Warning (line 6) [&defaults]: YAML anchor - JSON does not support anchors; this reference will be expanded inline
+Warning (line 14) [*defaults]: YAML alias - JSON does not support aliases; this will be expanded inline
+Warning (line 14) [<<:]: YAML merge key - JSON does not support merge keys; properties will be expanded
+
+3 warning(s) generated. Unsupported features have been ignored.
+```
+
+### XML Features Not Supported
+
+**Features that cause warnings:**
+- **Attributes** (except `type`, `t`) - Non-type attributes are ignored; only data in element content is preserved
+- **CDATA Sections** - Treated as regular text content
+- **Processing Instructions** (`<?instruction?>`) - Ignored
+- **Namespaces** - Namespace prefixes are preserved in element names
+- **Entity References** (except standard XML entities) - Expanded if defined
+- **DOCTYPE Declarations** - Ignored
+
+Example:
+```bash
+$ oto -i data.xml -t json 2>&1 1>/dev/null
+Warning (line 5) [person]: XML attributes on '<person' - JSON does not support attributes; only 'type' and 't' attributes are preserved, others will be ignored
+Warning (line 16) [xmlns]: XML namespace declaration - JSON does not support namespaces; namespace prefixes will be preserved in element names
+
+2 warning(s) generated. Unsupported features have been ignored.
+```
+
+### No Warnings
+
+- **JSON → JSON**: All features supported
+- **YAML → YAML**: All YAML features preserved in YAML output
+- **XML → XML**: All XML features preserved in XML output
+- **JSON → YAML**: All JSON features map cleanly to YAML
+- **JSON → XML**: All JSON features map to our XML format with type attributes
+
+### Stable Behavior
+
+Despite warnings, conversion always succeeds when possible:
+- The tool processes all data it can understand
+- Unsupported metadata (attributes, tags, etc.) is dropped
+- The core data structure is preserved
+- Warnings provide transparency about what was ignored
 
 ### Type Shorthand
 
-In heterogeneous arrays, XML uses shorthand types:
+In XML arrays, shorthand type attributes are used:
 - `t="n"` → number
 - `t="s"` → string
 - `t="b"` → boolean
-- `t="x"` → null
+- `t="u"` → null (undefined)
 - `t="o"` → object
 - `t="l"` → list
 

@@ -1,0 +1,58 @@
+# YAML Complex Keys - Not supported in JSON
+# YAML allows non-string keys including objects
+
+# Simple numeric keys
+? 1
+: one
+? 2
+: two
+? 3
+: three
+
+# Boolean keys
+? true
+: enabled
+? false
+: disabled
+
+# Null key
+? null
+: no_key
+
+# Object as key (very complex)
+? {name: Alice, age: 30}
+: employee_record_1
+
+? {name: Bob, age: 25}
+: employee_record_2
+
+# Array as key
+? [admin, user, guest]
+: permission_levels
+
+? [read, write, execute]
+: file_permissions
+
+# Multi-line key
+? |
+  This is a
+  multi-line
+  key
+: multi_line_value
+
+# Flow style complex mapping
+? {x: 1, y: 2}: point_1
+? {x: 3, y: 4}: point_2
+
+# Nested complex keys
+coordinates:
+  ? [0, 0]: origin
+  ? [1, 1]: diagonal
+  ? [10, 20]: point_a
+
+# Mixed complex keys
+registry:
+  ? simple_string: simple_value
+  ? 42: numeric_key_value
+  ? {complex: object}: complex_value
+

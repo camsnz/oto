@@ -1,0 +1,72 @@
+# Comprehensive YAML features not supported in JSON
+
+# Document markers (multiple documents in one file)
+---
+document: 1
+title: First Document
+...
+---
+document: 2
+title: Second Document
+...
+
+# Special literals that need explicit types
+numbers:
+  octal: 0o755  # Octal notation
+  hex: 0xFF  # Hexadecimal
+  exponential: 1.2e+3  # Scientific notation
+  infinity: .inf
+  neg_infinity: -.inf
+  not_a_number: .nan
+
+# Multiline string styles
+multiline:
+  literal: |
+    This preserves
+    newlines and
+    trailing spaces    
+  folded: >
+    This folds
+    newlines into
+    spaces
+  literal_strip: |-
+    Strips final
+    newlines
+  folded_keep: >+
+    Keeps final
+    newlines
+
+# YAML 1.1 vs 1.2 boolean variations
+booleans:
+  yes_value: yes
+  no_value: no
+  on_value: on
+  off_value: off
+  true_value: true
+  false_value: false
+
+# Set notation (unique values)
+set_example: !!set
+  ? item1
+  ? item2
+  ? item3
+
+# Ordered map (preserves insertion order explicitly)
+ordered: !!omap
+  - first: 1
+  - second: 2
+  - third: 3
+
+# Pairs (allows duplicate keys)
+pairs: !!pairs
+  - key: value1
+  - key: value2
+  - key: value3
+
+# Date and time types
+dates:
+  date_only: 2023-01-15
+  datetime: 2023-01-15T13:45:30
+  datetime_tz: 2023-01-15T13:45:30+01:00
+  timestamp: !!timestamp 2023-01-15T13:45:30.5Z
+

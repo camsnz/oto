@@ -1,0 +1,46 @@
+# YAML Anchors and Aliases - Not supported in JSON
+# Anchors (&) allow reuse of data structures
+# Aliases (*) reference anchors
+
+# Define a person structure with anchor
+defaults: &default_person
+  role: employee
+  department: engineering
+  active: true
+
+# Use alias to reference the anchor
+person1:
+  name: Alice
+  <<: *default_person  # Merge key with alias
+
+person2:
+  name: Bob
+  <<: *default_person
+  department: sales  # Override department
+
+# Alias for a list
+colors: &color_list
+  - red
+  - green
+  - blue
+
+# Reference the list
+primary_colors: *color_list
+secondary_colors: *color_list
+
+# Nested anchors
+config: &base_config
+  timeout: 30
+  retries: 3
+  settings:
+    verbose: true
+    debug: false
+
+production:
+  <<: *base_config
+  environment: prod
+
+development:
+  <<: *base_config
+  environment: dev
+

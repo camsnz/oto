@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- XML Namespaces - Not supported in JSON -->
+<root xmlns="http://example.com/default"
+      xmlns:app="http://example.com/app"
+      xmlns:data="http://example.com/data"
+      xmlns:meta="http://example.com/metadata">
+  
+  <!-- Default namespace -->
+  <title>Document Title</title>
+  <description>Default namespace description</description>
+  
+  <!-- Prefixed namespaces -->
+  <app:application>
+    <app:name>MyApp</app:name>
+    <app:version>1.0.0</app:version>
+    <app:settings>
+      <app:debug>false</app:debug>
+      <app:timeout>30</app:timeout>
+    </app:settings>
+  </app:application>
+  
+  <!-- Data namespace -->
+  <data:records>
+    <data:record id="1">
+      <data:field name="username">alice</data:field>
+      <data:field name="email">alice@example.com</data:field>
+    </data:record>
+    <data:record id="2">
+      <data:field name="username">bob</data:field>
+      <data:field name="email">bob@example.com</data:field>
+    </data:record>
+  </data:records>
+  
+  <!-- Metadata namespace -->
+  <meta:info>
+    <meta:author>John Doe</meta:author>
+    <meta:created>2024-01-15</meta:created>
+    <meta:modified>2024-01-20</meta:modified>
+    <meta:tags>
+      <meta:tag>documentation</meta:tag>
+      <meta:tag>example</meta:tag>
+      <meta:tag>xml</meta:tag>
+    </meta:tags>
+  </meta:info>
+  
+  <!-- Mixed namespaces -->
+  <app:container>
+    <title>Container Title</title> <!-- Default namespace -->
+    <app:type>primary</app:type>
+    <data:content>
+      <data:value>42</data:value>
+      <data:label>The Answer</data:label>
+    </data:content>
+    <meta:timestamp>2024-01-15T10:30:00Z</meta:timestamp>
+  </app:container>
+  
+  <!-- Namespace on attributes -->
+  <document meta:version="1.0" meta:lang="en">
+    <content meta:format="plain">
+      Document content here
+    </content>
+  </document>
+  
+  <!-- Redeclaring namespaces locally -->
+  <section xmlns:local="http://example.com/local">
+    <local:data>Local namespace data</local:data>
+    <app:data>App namespace data</app:data>
+  </section>
+</root>
+
