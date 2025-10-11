@@ -1,0 +1,22 @@
+<xml>
+    <objects attr="value">
+        <x attr="value">asdf</x>
+        <x>qwer</x>
+        <b>etc</b>
+        <x>erty</x>
+        <x>zxcv</x>
+        <a>what</a>
+    </objects>
+
+    <what a="alpha" b="beta">string <okay a="alpha" b="beta" />
+    <strings>
+            <s>asdf</s>
+            <s>asdf</s>
+            <s>asdf</s>
+            <s>asdf</s>
+            <s>asdf</s>
+            <s>asdf</s>
+
+        </strings>
+    </what>
+</xml>

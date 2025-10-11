@@ -1,0 +1,57 @@
+{
+    "xml": {
+        "objects": [
+            {
+                "$": {
+                    "attr": "value"
+                },
+                "x": [
+                    {
+                        "_": "asdf",
+                        "$": {
+                            "attr": "value"
+                        }
+                    },
+                    "qwer",
+                    "erty",
+                    "zxcv"
+                ],
+                "b": [
+                    "etc"
+                ],
+                "a": [
+                    "what"
+                ]
+            }
+        ],
+        "what": [
+            {
+                "_": "string\n    \n    \n",
+                "$": {
+                    "a": "alpha",
+                    "b": "beta"
+                },
+                "okay": [
+                    {
+                        "$": {
+                            "a": "alpha",
+                            "b": "beta"
+                        }
+                    }
+                ],
+                "strings": [
+                    {
+                        "s": [
+                            "asdf",
+                            "asdf",
+                            "asdf",
+                            "asdf",
+                            "asdf",
+                            "asdf"
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}
