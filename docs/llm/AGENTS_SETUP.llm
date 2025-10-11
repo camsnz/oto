@@ -1,0 +1,228 @@
+# AGENTS File Setup - Completion Notes
+
+**Date**: 2025-10-11  
+**Task**: Create AGENTS development guidelines file  
+**Status**: Complete ✅
+
+## Objective
+
+Establish clear, concise development and documentation standards for the `oto` project with focus on:
+- Test separation (unit vs acceptance)
+- Documentation structure (`.req` and `.llm` files)
+- README requirements (build, test, run)
+
+## Implementation
+
+### AGENTS File Created
+
+**Location**: `AGENTS` (project root)
+
+**Content Structure**:
+1. **Coding Standards**: Architecture, dependencies, organization
+2. **Testing Standards**: 
+   - Unit tests: Validate logical expectations of modular functions
+   - Acceptance tests: Validate feature requirements with clear expectations
+3. **Documentation Structure**: 
+   - `.req` files for requirements
+   - `.llm` files for LLM-generated notes
+   - README standards
+4. **Code Quality**: Linting, error messages, comments
+5. **Git Workflow**: Commit messages, files to ignore
+6. **Quick Reference**: Common commands
+
+### Documentation Structure
+
+Created directory structure:
+```
+docs/
+├── req/                           # Requirement specifications
+│   └── order-preservation.req    # Example requirement
+└── llm/                           # LLM-generated notes
+    ├── TEST_SUMMARY.llm          # Test results summary
+    └── AGENTS_SETUP.llm          # This file
+```
+
+### Example Files
+
+**order-preservation.req**:
+- Demonstrates requirement specification format
+- Includes acceptance criteria, implementation details
+- Links to tests and other docs
+- Shows version tracking
+
+**TEST_SUMMARY.llm**:
+- Moved from root (was TEST_SUMMARY.md)
+- Contains test results and coverage analysis
+- Proper .llm format with metadata
+
+### README Updates
+
+Updated Quick Start section with three subsections:
+
+1. **Build**
+   - Debug and release builds
+   - Binary location
+
+2. **Test**
+   - All tests
+   - Acceptance tests only
+   - Shell tests
+
+3. **Run**
+   - Basic examples
+   - File conversion
+   - System-wide installation
+
+Follows AGENTS specification: "README should specify how to build, test and run"
+
+### .gitignore Updates
+
+Added rules to ensure:
+- Test outputs ignored (`tests/output/`)
+- Documentation files tracked (`!docs/**/*.req`, `!docs/**/*.llm`)
+
+## Key Principles Established
+
+### Testing Philosophy
+
+**Unit Tests** (future):
+- Co-located with source
+- Test individual functions
+- Cover edge cases and error conditions
+- Example: `test_determine_format_from_extension()`
+
+**Acceptance Tests** (implemented):
+- In `tests/` directory
+- End-to-end feature validation
+- Clear test names and comments
+- Test fixtures for complex scenarios
+- Example: `test_preserve_object_key_order()`
+
+### Documentation Philosophy
+
+**`.req` files**:
+- Machine and human readable
+- Version controlled
+- Include acceptance criteria
+- Link to implementation and tests
+- Track change history
+
+**`.llm` files**:
+- AI-generated summaries and analysis
+- Provide context and rationale
+- Not a replacement for proper docs
+- Useful for onboarding and context
+
+**README.md**:
+- Always includes build, test, run
+- Feature list and examples
+- Known limitations
+- Links to detailed docs
+
+## File Organization
+
+Final structure:
+```
+oto/
+├── AGENTS                        # Development guidelines
+├── README.md                     # Main documentation (updated)
+├── EXAMPLES.md                   # Usage examples
+├── Cargo.toml                    # Dependencies
+├── .gitignore                    # Updated for docs
+├── src/
+│   └── main.rs
+├── tests/
+│   ├── README.md
+│   ├── acceptance_tests.rs      # 16 tests
+│   ├── run_acceptance_tests.sh  # 13 tests
+│   └── fixtures/
+└── docs/
+    ├── req/
+    │   └── order-preservation.req
+    └── llm/
+        ├── TEST_SUMMARY.llm
+        └── AGENTS_SETUP.llm
+```
+
+## Benefits
+
+1. **Clear Standards**: Developers know where to put what
+2. **Test Clarity**: Unit vs acceptance clearly defined
+3. **Documentation Structure**: `.req` and `.llm` provide organization
+4. **README Consistency**: Always has build/test/run
+5. **Onboarding**: New developers/agents can quickly understand project
+
+## Usage Examples
+
+### Creating a New Requirement
+
+```bash
+# Create requirement file
+cat > docs/req/xml-support.req << EOF
+# XML Support Requirement
+
+**ID**: REQ-002
+**Status**: Planned
+...
+EOF
+```
+
+### Adding LLM Notes
+
+```bash
+# After implementing feature
+cat > docs/llm/XML_IMPLEMENTATION.llm << EOF
+# XML Implementation Notes
+
+**Date**: 2025-10-11
+**Status**: Complete
+
+## Implementation approach...
+EOF
+```
+
+### Following Test Standards
+
+```rust
+// Unit test (future)
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn test_parse_empty_xml() {
+        // Validates: Empty XML input handling
+        assert!(parse_xml("").is_err());
+    }
+}
+
+// Acceptance test (tests/acceptance_tests.rs)
+#[test]
+fn test_xml_to_json_conversion() {
+    // Validates requirement REQ-002: XML to JSON conversion
+    // Expected: Valid XML produces equivalent JSON
+    ...
+}
+```
+
+## Next Steps (Suggestions)
+
+1. **Add Unit Tests**: As functions become more modular
+2. **Create More Requirements**: For each major feature
+3. **Completion Notes**: After each significant change
+4. **Maintain AGENTS**: Update as practices evolve
+
+## Validation
+
+✅ AGENTS file created and comprehensive  
+✅ Documentation structure established  
+✅ Example `.req` file created  
+✅ Example `.llm` files created  
+✅ README updated with build/test/run  
+✅ .gitignore updated for new structure  
+
+## References
+
+- `AGENTS` - Main guidelines file
+- `docs/req/order-preservation.req` - Example requirement
+- `docs/llm/TEST_SUMMARY.llm` - Test results
+- `README.md` - Updated with Quick Start section
+

@@ -18,3 +18,7 @@ test.*
 *.tmp
 tests/output/
 
+# Keep docs structure but track .req and .llm files
+!docs/**/*.req
+!docs/**/*.llm
+

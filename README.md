@@ -2,21 +2,46 @@
 
 A CLI tool for converting between YAML, JSON, and XML formats with one-to-one mappings.
 
-## Installation
+## Quick Start
+
+### Build
 
 ```bash
+# Debug build
+cargo build
+
+# Release build (optimized)
 cargo build --release
 ```
 
-The binary will be available at `target/release/oto`.
+Binary location: `target/release/oto` (or `target/debug/oto`)
 
-### Install System-wide
+### Test
 
 ```bash
-cargo install --path .
+# Run all tests
+cargo test
+
+# Acceptance tests only
+cargo test --test acceptance_tests
+
+# Shell-based acceptance tests
+./tests/run_acceptance_tests.sh
 ```
 
-After installation, `oto` will be available in your PATH.
+### Run
+
+```bash
+# Basic conversion
+echo '{"name": "Alice"}' | ./target/release/oto -t yaml
+
+# File conversion
+./target/release/oto -i input.json -o output.yaml
+
+# Install system-wide, then use directly
+cargo install --path .
+oto -i config.yaml -o config.json
+```
 
 ## Usage
 

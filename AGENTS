@@ -1,0 +1,270 @@
+# AGENTS - Project Development Guidelines
+
+## Overview
+
+`oto` (One To One) is a CLI tool for converting between YAML, JSON, and XML formats while preserving order.
+
+## Coding Standards
+
+### Architecture
+- Single binary CLI application
+- Modular functions for parsing, conversion, and output
+- Use `anyhow` for error handling with context
+- Leverage `serde` ecosystem for serialization
+
+### Code Organization
+```
+src/
+  main.rs          - CLI entry point, argument parsing, orchestration
+  [future modules] - Parsers, converters, formatters (as complexity grows)
+```
+
+### Dependencies
+- **Required features**: `serde_json` must use `preserve_order` for key ordering
+- Minimize dependencies; prefer standard, well-maintained crates
+- Document any feature flags in `Cargo.toml` with inline comments
+
+## Testing Standards
+
+### Unit Tests
+**Purpose**: Validate logical expectations of modular functions and components
+
+**Location**: Co-located with source in `#[cfg(test)]` modules or `src/` directory
+
+**Coverage**:
+- Individual function behavior
+- Edge cases (empty inputs, nulls, special characters)
+- Data type handling
+- Error conditions
+
+**Example**:
+```rust
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn test_determine_format_from_extension() { ... }
+    
+    #[test]
+    fn test_parse_empty_json() { ... }
+}
+```
+
+### Acceptance Tests
+**Purpose**: Validate feature requirements with clear test expectations
+
+**Location**: `tests/` directory (integration tests)
+
+**Coverage**:
+- End-to-end feature workflows
+- Round-trip conversions
+- Order preservation guarantees
+- I/O operations (stdin/stdout, files)
+- CLI argument handling
+- Error scenarios
+
+**Requirements**:
+- Each test must have a clear, descriptive name
+- Include comments explaining what requirement is being validated
+- Use test fixtures for complex data
+- Document known limitations
+
+**Example**:
+```rust
+#[test]
+fn test_preserve_object_key_order() {
+    // Validates requirement: Keys must maintain insertion order
+    // through JSON -> YAML -> JSON conversions
+    ...
+}
+```
+
+### Test Execution
+```bash
+# Unit tests (if added in future)
+cargo test --lib
+
+# Acceptance tests
+cargo test --test acceptance_tests
+
+# Shell acceptance tests
+./tests/run_acceptance_tests.sh
+
+# All tests
+cargo test
+```
+
+## Documentation Structure
+
+### Core Documentation Files
+
+**README.md**
+- Project description and features
+- Installation instructions (`cargo build --release`)
+- Usage examples with all major use cases
+- Test execution commands
+- Known limitations
+
+**EXAMPLES.md**
+- Practical usage examples
+- Common workflows
+- Real-world scenarios
+
+### Requirements Documentation (`.req` files)
+
+**Purpose**: Capture feature requirements and specifications
+
+**Format**: Markdown files with `.req` extension
+
+**Location**: `docs/req/` or project root
+
+**Content**:
+- Feature descriptions
+- Acceptance criteria
+- Implementation constraints
+- Success metrics
+
+**Example**: `order-preservation.req`
+```markdown
+# Order Preservation Requirement
+
+## Description
+All conversions must preserve the original order of object keys and array elements.
+
+## Acceptance Criteria
+- Object keys appear in insertion order, not alphabetical
+- Array elements maintain positional order
+- Order preserved through round-trip conversions
+
+## Implementation
+- Use serde_json with `preserve_order` feature
+- Validate with acceptance tests
+```
+
+### LLM Notes (`.llm` files)
+
+**Purpose**: AI-generated summaries, analysis, and completion notes
+
+**Format**: Markdown files with `.llm` extension
+
+**Location**: `docs/llm/` or project root
+
+**Content**:
+- Implementation summaries
+- Test result summaries
+- Design decisions and rationale
+- Progress notes
+
+**Examples**:
+- `TEST_SUMMARY.llm` - Test suite results and coverage analysis
+- `DESIGN_DECISIONS.llm` - Architecture choices and tradeoffs
+- `COMPLETION_NOTES.llm` - Session summaries and next steps
+
+**Note**: These files are for context and should not replace proper documentation
+
+## Code Quality
+
+### Linting
+- Run `cargo clippy` before commits
+- Address all warnings
+- Use `#[allow(...)]` sparingly with justification
+
+### Error Messages
+- Provide actionable error messages
+- Include context: what failed, why, and how to fix
+- Use `anyhow::Context` trait: `.context("Failed to...")`
+
+### Comments
+- Document why, not what (code should be self-explanatory)
+- Add comments for complex algorithms or non-obvious decisions
+- Keep comments up-to-date with code changes
+
+## Git Workflow
+
+### Commit Messages
+- Use conventional commits: `feat:`, `fix:`, `test:`, `docs:`, `refactor:`
+- Be descriptive: "feat: add order preservation for JSON keys"
+- Reference requirements when applicable
+
+### Files to Ignore
+- Build artifacts: `target/`
+- Test outputs: `tests/output/`
+- Temporary files: `*.tmp`, `test.*`
+- Lock files: `Cargo.lock` (for libraries; include for binaries)
+
+## README Requirements
+
+Every README.md must include:
+
+1. **Project Description**: What it does, why it exists
+2. **Installation**: 
+   ```bash
+   cargo build --release
+   cargo install --path .
+   ```
+3. **Usage**: Basic command syntax and common examples
+4. **Testing**:
+   ```bash
+   cargo test
+   ./tests/run_acceptance_tests.sh
+   ```
+5. **Features**: Key capabilities
+6. **Limitations**: Known constraints or issues
+
+## When Adding Features
+
+1. Create `.req` file if it's a substantial feature
+2. Write acceptance tests first (TDD approach)
+3. Implement feature with unit tests for complex logic
+4. Update README with usage examples
+5. Document in EXAMPLES.md if workflow is complex
+6. Add LLM completion notes for context
+
+## File Organization
+
+```
+oto/
+├── README.md              - Main documentation
+├── AGENTS                 - This file
+├── EXAMPLES.md            - Usage examples
+├── Cargo.toml             - Dependencies and metadata
+├── src/
+│   └── main.rs           - Application code
+├── tests/
+│   ├── README.md         - Test documentation
+│   ├── acceptance_tests.rs
+│   ├── run_acceptance_tests.sh
+│   └── fixtures/         - Test data
+├── docs/
+│   ├── req/              - Requirement specifications
+│   └── llm/              - LLM-generated notes
+└── .gitignore
+```
+
+## Maintenance
+
+- Keep dependencies updated: `cargo update`
+- Run full test suite before releases
+- Update documentation when behavior changes
+- Archive outdated `.llm` files; keep them for historical context
+- Review and update `.req` files as requirements evolve
+
+## Quick Reference
+
+```bash
+# Build
+cargo build --release
+
+# Test
+cargo test
+./tests/run_acceptance_tests.sh
+
+# Run
+./target/release/oto -i input.json -o output.yaml
+
+# Lint
+cargo clippy
+
+# Format
+cargo fmt
+```
+
