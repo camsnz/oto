@@ -1,10 +1,29 @@
-use anyhow::{Result, bail};
+//! XML format handling
+
+use crate::error::OtoError;
+use anyhow::bail;
 use serde_json::{Value, Map};
 use quick_xml::events::Event;
 use quick_xml::Reader;
 
+/// Parse XML input
+pub fn parse(data: &str) -> crate::error::Result<Value> {
+    deserialize_from_xml(data).map_err(|e| OtoError::ParseError {
+        format: "XML".to_string(),
+        message: e.to_string(),
+    })
+}
+
+/// Serialize to XML
+pub fn serialize(value: &Value) -> crate::error::Result<String> {
+    serialize_to_xml(value, None).map_err(|e| OtoError::SerializeError {
+        format: "XML".to_string(),
+        message: e.to_string(),
+    })
+}
+
 /// Serialize a JSON value to XML with type attributes
-pub fn serialize_to_xml(value: &Value, root_name: Option<&str>) -> Result<String> {
+pub fn serialize_to_xml(value: &Value, root_name: Option<&str>) -> anyhow::Result<String> {
     let mut output = String::from("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
     
     // Determine root element name
@@ -28,7 +47,7 @@ pub fn serialize_to_xml(value: &Value, root_name: Option<&str>) -> Result<String
 }
 
 /// Serialize a single XML element with proper type attributes
-fn serialize_element(name: &str, value: &Value, indent: usize) -> Result<String> {
+fn serialize_element(name: &str, value: &Value, indent: usize) -> anyhow::Result<String> {
     let indent_str = "  ".repeat(indent);
     
     match value {
@@ -65,7 +84,7 @@ fn serialize_element(name: &str, value: &Value, indent: usize) -> Result<String>
 }
 
 /// Serialize an array with proper list attributes (oto-xml-list format)
-fn serialize_array(name: &str, arr: &[Value], indent: usize) -> Result<String> {
+fn serialize_array(name: &str, arr: &[Value], indent: usize) -> anyhow::Result<String> {
     let indent_str = "  ".repeat(indent);
     let child_indent_str = "  ".repeat(indent + 1);
     
@@ -115,7 +134,7 @@ fn serialize_array(name: &str, arr: &[Value], indent: usize) -> Result<String> {
 }
 
 /// Serialize an object
-fn serialize_object(name: &str, map: &serde_json::Map<String, Value>, indent: usize) -> Result<String> {
+fn serialize_object(name: &str, map: &serde_json::Map<String, Value>, indent: usize) -> anyhow::Result<String> {
     let indent_str = "  ".repeat(indent);
     
     if map.is_empty() {
@@ -144,7 +163,7 @@ fn escape_xml(s: &str) -> String {
 }
 
 /// Parse XML with two-mode support: oto-xml-lists and standard XML arrays
-pub fn deserialize_from_xml(xml: &str) -> Result<Value> {
+pub fn deserialize_from_xml(xml: &str) -> anyhow::Result<Value> {
     let mut reader = Reader::from_str(xml);
     reader.config_mut().trim_text(true);
     
@@ -176,13 +195,13 @@ pub fn deserialize_from_xml(xml: &str) -> Result<Value> {
                     continue;
                 }
                 
-                // Read type attribute if present (type="..." or t="...")
+                // Read type attribute if present (type="list" for oto-xml-lists)
                 let mut elem_type: Option<String> = None;
                 for attr_result in e.attributes() {
                     if let Ok(attr) = attr_result {
                         let key = String::from_utf8_lossy(attr.key.as_ref()).to_string();
                         let value = String::from_utf8_lossy(&attr.value).to_string();
-                        if key == "type" || key == "t" {
+                        if key == "type" {
                             elem_type = Some(value);
                         }
                     }
@@ -209,15 +228,15 @@ pub fn deserialize_from_xml(xml: &str) -> Result<Value> {
                     if let Ok(attr) = attr_result {
                         let key = String::from_utf8_lossy(attr.key.as_ref()).to_string();
                         let value = String::from_utf8_lossy(&attr.value).to_string();
-                        if key == "type" || key == "t" {
+                        if key == "type" {
                             elem_type = Some(value);
                         }
                     }
                 }
                 
                 let value = match elem_type.as_deref() {
-                    Some("null") | Some("u") | Some("x") => Value::Null,
-                    Some("list") | Some("l") => Value::Array(vec![]),
+                    Some("null") => Value::Null,
+                    Some("list") => Value::Array(vec![]),
                     _ => Value::Object(Map::new()),
                 };
                 
@@ -274,8 +293,8 @@ pub fn deserialize_from_xml(xml: &str) -> Result<Value> {
                             
                             // Primitive value
                             match effective_type {
-                                Some("num") | Some("n") => {
-                                    // Explicit number type
+                                Some("n") => {
+                                    // Number type (oto-xml-list format)
                                     if let Ok(num) = text.parse::<i64>() {
                                         Value::Number(num.into())
                                     } else if let Ok(num) = text.parse::<f64>() {
@@ -284,19 +303,27 @@ pub fn deserialize_from_xml(xml: &str) -> Result<Value> {
                                         Value::String(text)
                                     }
                                 }
-                                Some("bool") | Some("b") => {
-                                    // Explicit bool type (required since "true"/"false" are strings otherwise)
+                                Some("b") => {
+                                    // Boolean type (oto-xml-list format)
                                     Value::Bool(text == "true")
                                 }
-                                Some("null") | Some("u") | Some("x") => {
-                                    // Explicit null/undefined type
+                                Some("u") => {
+                                    // Null/undefined type (oto-xml-list format)
                                     Value::Null
                                 }
-                                Some("str") | Some("s") => {
-                                    // Explicit string type
+                                Some("s") => {
+                                    // String type (oto-xml-list format)
                                     Value::String(text)
                                 }
-                                Some("list") | Some("l") => {
+                                Some("null") => {
+                                    // Explicit null type attribute
+                                    Value::Null
+                                }
+                                Some("bool") => {
+                                    // Explicit bool type attribute
+                                    Value::Bool(text == "true")
+                                }
+                                Some("list") => {
                                     // Array type (shouldn't have text content, but handle gracefully)
                                     Value::String(text)
                                 }

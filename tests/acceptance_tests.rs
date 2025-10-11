@@ -5,9 +5,11 @@ use tempfile::TempDir;
 
 const COMPLEX_JSON: &str = include_str!("fixtures/complex.json");
 
-/// Helper to create a test command
+/// Helper to create a test command with convert subcommand
 fn oto_cmd() -> Command {
-    Command::cargo_bin("oto").unwrap()
+    let mut cmd = Command::cargo_bin("oto").unwrap();
+    cmd.arg("convert");
+    cmd
 }
 
 /// Helper to parse JSON preserving order (supports JSON5)
@@ -144,16 +146,28 @@ fn test_stdin_to_stdout_json_to_xml() {
 
 #[test]
 fn test_pretty_print_json() {
+    // Test default pretty printing
     let mut cmd = oto_cmd();
     cmd.write_stdin(r#"{"compact":"json","without":"spaces"}"#)
         .arg("-f").arg("json")
-        .arg("-t").arg("json")
-        .arg("-p");
+        .arg("-t").arg("json");
     
     cmd.assert()
         .success()
         .stdout(predicate::str::contains("{\n"))
         .stdout(predicate::str::contains("  \"compact\": \"json\""));
+    
+    // Test minify flag
+    let mut cmd = oto_cmd();
+    cmd.write_stdin(r#"{"compact":"json","without":"spaces"}"#)
+        .arg("-f").arg("json")
+        .arg("-t").arg("json")
+        .arg("--minify");
+    
+    cmd.assert()
+        .success()
+        .stdout(predicate::str::contains("{\"compact\":\"json\""))
+        .stdout(predicate::str::contains("\n").not());
 }
 
 #[test]
@@ -264,7 +278,6 @@ fn test_preserve_object_key_order() {
     let mut cmd = oto_cmd();
     cmd.arg("-i").arg(&yaml_path)
         .arg("-t").arg("json")
-        .arg("-p")
         .arg("-o").arg(&json_back_path);
     cmd.assert().success();
     
@@ -367,7 +380,8 @@ fn test_error_on_invalid_json() {
     
     cmd.assert()
         .failure()
-        .stderr(predicate::str::contains("Failed to parse JSON"));
+        .stderr(predicate::str::contains("ParseError"))
+        .stderr(predicate::str::contains("JSON"));
 }
 
 #[test]
@@ -383,12 +397,22 @@ fn test_error_on_nonexistent_input_file() {
 
 #[test]
 fn test_help_output() {
-    let mut cmd = oto_cmd();
+    // Test main help
+    let mut cmd = Command::cargo_bin("oto").unwrap();
     cmd.arg("--help");
     
     cmd.assert()
         .success()
         .stdout(predicate::str::contains("One To One"))
+        .stdout(predicate::str::contains("convert"));
+    
+    // Test convert help
+    let mut cmd = oto_cmd();
+    cmd.arg("--help");
+    
+    cmd.assert()
+        .success()
+        .stdout(predicate::str::contains("Convert between formats"))
         .stdout(predicate::str::contains("--from"))
         .stdout(predicate::str::contains("--to"))
         .stdout(predicate::str::contains("--input"))

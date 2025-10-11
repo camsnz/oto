@@ -13,7 +13,7 @@ fn test_oto_xml_list_format() {
     let output_file = temp_dir.path().join("output.xml");
     fs::write(&input_file, json).unwrap();
 
-    let mut cmd = Command::cargo_bin("oto").unwrap();
+    let mut cmd = { let mut cmd = Command::cargo_bin("oto").unwrap(); cmd.arg("convert"); cmd };
     cmd.arg("-i").arg(&input_file).arg("-o").arg(&output_file);
 
     cmd.assert().success();
@@ -49,12 +49,12 @@ fn test_oto_xml_list_round_trip() {
     fs::write(&input_file, json).unwrap();
 
     // JSON -> XML
-    let mut cmd1 = Command::cargo_bin("oto").unwrap();
+    let mut cmd1 = { let mut cmd = Command::cargo_bin("oto").unwrap(); cmd.arg("convert"); cmd };
     cmd1.arg("-i").arg(&input_file).arg("-o").arg(&xml_file);
     cmd1.assert().success();
 
     // XML -> JSON
-    let mut cmd2 = Command::cargo_bin("oto").unwrap();
+    let mut cmd2 = { let mut cmd = Command::cargo_bin("oto").unwrap(); cmd.arg("convert"); cmd };
     cmd2.arg("-i").arg(&xml_file).arg("-o").arg(&output_file);
     cmd2.assert().success();
 
@@ -91,7 +91,7 @@ fn test_standard_xml_array_detection() {
     let output_file = temp_dir.path().join("output.json");
     fs::write(&input_file, xml).unwrap();
 
-    let mut cmd = Command::cargo_bin("oto").unwrap();
+    let mut cmd = { let mut cmd = Command::cargo_bin("oto").unwrap(); cmd.arg("convert"); cmd };
     cmd.arg("-i").arg(&input_file).arg("-o").arg(&output_file);
 
     cmd.assert().success();
@@ -125,7 +125,7 @@ fn test_mixed_xml_array_modes() {
     fs::write(&json_file, json).unwrap();
 
     // Convert JSON to XML (creates oto-xml-list)
-    let mut cmd1 = Command::cargo_bin("oto").unwrap();
+    let mut cmd1 = { let mut cmd = Command::cargo_bin("oto").unwrap(); cmd.arg("convert"); cmd };
     cmd1.arg("-i").arg(&json_file).arg("-o").arg(&xml_file);
     cmd1.assert().success();
 
@@ -150,7 +150,7 @@ fn test_nested_arrays_oto_format() {
     fs::write(&input_file, json).unwrap();
 
     // JSON -> XML
-    let mut cmd1 = Command::cargo_bin("oto").unwrap();
+    let mut cmd1 = { let mut cmd = Command::cargo_bin("oto").unwrap(); cmd.arg("convert"); cmd };
     cmd1.arg("-i").arg(&input_file).arg("-o").arg(&xml_file);
     cmd1.assert().success();
 
@@ -163,7 +163,7 @@ fn test_nested_arrays_oto_format() {
     assert!(xml_content.contains("<n>4</n>"));
 
     // XML -> JSON (verify round-trip)
-    let mut cmd2 = Command::cargo_bin("oto").unwrap();
+    let mut cmd2 = { let mut cmd = Command::cargo_bin("oto").unwrap(); cmd.arg("convert"); cmd };
     cmd2.arg("-i").arg(&xml_file).arg("-o").arg(&output_file);
     cmd2.assert().success();
 
@@ -182,7 +182,7 @@ fn test_objects_in_arrays_oto_format() {
     let xml_file = temp_dir.path().join("temp.xml");
     fs::write(&input_file, json).unwrap();
 
-    let mut cmd = Command::cargo_bin("oto").unwrap();
+    let mut cmd = { let mut cmd = Command::cargo_bin("oto").unwrap(); cmd.arg("convert"); cmd };
     cmd.arg("-i").arg(&input_file).arg("-o").arg(&xml_file);
     cmd.assert().success();
 

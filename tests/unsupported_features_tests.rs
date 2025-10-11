@@ -19,7 +19,7 @@ person1:
     let input_file = temp_dir.path().join("input.yaml");
     fs::write(&input_file, yaml).unwrap();
 
-    let mut cmd = Command::cargo_bin("oto").unwrap();
+    let mut cmd = { let mut cmd = Command::cargo_bin("oto").unwrap(); cmd.arg("convert"); cmd };
     cmd.arg("-i")
         .arg(input_file)
         .arg("-t")
@@ -46,7 +46,7 @@ data: !!binary SGVsbG8=
     let input_file = temp_dir.path().join("input.yaml");
     fs::write(&input_file, yaml).unwrap();
 
-    let mut cmd = Command::cargo_bin("oto").unwrap();
+    let mut cmd = { let mut cmd = Command::cargo_bin("oto").unwrap(); cmd.arg("convert"); cmd };
     cmd.arg("-i")
         .arg(input_file)
         .arg("-t")
@@ -75,7 +75,7 @@ title: Second
     let input_file = temp_dir.path().join("input.yaml");
     fs::write(&input_file, yaml).unwrap();
 
-    let mut cmd = Command::cargo_bin("oto").unwrap();
+    let mut cmd = { let mut cmd = Command::cargo_bin("oto").unwrap(); cmd.arg("convert"); cmd };
     cmd.arg("-i")
         .arg(input_file)
         .arg("-t")
@@ -102,7 +102,7 @@ fn test_yaml_complex_keys_parse_failure() {
     let input_file = temp_dir.path().join("input.yaml");
     fs::write(&input_file, yaml).unwrap();
 
-    let mut cmd = Command::cargo_bin("oto").unwrap();
+    let mut cmd = { let mut cmd = Command::cargo_bin("oto").unwrap(); cmd.arg("convert"); cmd };
     cmd.arg("-i")
         .arg(input_file)
         .arg("-t")
@@ -111,7 +111,8 @@ fn test_yaml_complex_keys_parse_failure() {
     // Complex keys cause serde_yaml to fail parsing entirely
     cmd.assert()
         .failure()
-        .stderr(predicate::str::contains("Failed to parse YAML"));
+        .stderr(predicate::str::contains("ParseError"))
+        .stderr(predicate::str::contains("YAML"));
 }
 
 /// Test that XML attributes generate warnings
@@ -128,7 +129,7 @@ fn test_xml_attributes_warning() {
     let input_file = temp_dir.path().join("input.xml");
     fs::write(&input_file, xml).unwrap();
 
-    let mut cmd = Command::cargo_bin("oto").unwrap();
+    let mut cmd = { let mut cmd = Command::cargo_bin("oto").unwrap(); cmd.arg("convert"); cmd };
     cmd.arg("-i")
         .arg(input_file)
         .arg("-t")
@@ -152,7 +153,7 @@ fn test_xml_cdata_warning() {
     let input_file = temp_dir.path().join("input.xml");
     fs::write(&input_file, xml).unwrap();
 
-    let mut cmd = Command::cargo_bin("oto").unwrap();
+    let mut cmd = { let mut cmd = Command::cargo_bin("oto").unwrap(); cmd.arg("convert"); cmd };
     cmd.arg("-i")
         .arg(input_file)
         .arg("-t")
@@ -178,7 +179,7 @@ fn test_xml_processing_instructions_warning() {
     let input_file = temp_dir.path().join("input.xml");
     fs::write(&input_file, xml).unwrap();
 
-    let mut cmd = Command::cargo_bin("oto").unwrap();
+    let mut cmd = { let mut cmd = Command::cargo_bin("oto").unwrap(); cmd.arg("convert"); cmd };
     cmd.arg("-i")
         .arg(input_file)
         .arg("-t")
@@ -202,7 +203,7 @@ fn test_xml_namespaces_warning() {
     let input_file = temp_dir.path().join("input.xml");
     fs::write(&input_file, xml).unwrap();
 
-    let mut cmd = Command::cargo_bin("oto").unwrap();
+    let mut cmd = { let mut cmd = Command::cargo_bin("oto").unwrap(); cmd.arg("convert"); cmd };
     cmd.arg("-i")
         .arg(input_file)
         .arg("-t")
@@ -231,7 +232,7 @@ config:
     let output_file = temp_dir.path().join("output.json");
     fs::write(&input_file, yaml).unwrap();
 
-    let mut cmd = Command::cargo_bin("oto").unwrap();
+    let mut cmd = { let mut cmd = Command::cargo_bin("oto").unwrap(); cmd.arg("convert"); cmd };
     cmd.arg("-i")
         .arg(&input_file)
         .arg("-o")
@@ -260,7 +261,7 @@ fn test_json_to_json_no_warnings() {
     let input_file = temp_dir.path().join("input.json");
     fs::write(&input_file, json).unwrap();
 
-    let mut cmd = Command::cargo_bin("oto").unwrap();
+    let mut cmd = { let mut cmd = Command::cargo_bin("oto").unwrap(); cmd.arg("convert"); cmd };
     cmd.arg("-i")
         .arg(input_file)
         .arg("-t")
@@ -283,7 +284,7 @@ defaults: &defaults
     let input_file = temp_dir.path().join("input.yaml");
     fs::write(&input_file, yaml).unwrap();
 
-    let mut cmd = Command::cargo_bin("oto").unwrap();
+    let mut cmd = { let mut cmd = Command::cargo_bin("oto").unwrap(); cmd.arg("convert"); cmd };
     cmd.arg("-i")
         .arg(&input_file)
         .arg("-t")

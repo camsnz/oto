@@ -24,6 +24,7 @@ fn test_multiline_comment_spanning_lines() {
 
     Command::cargo_bin("oto")
         .unwrap()
+        .arg("convert")
         .arg("-i")
         .arg(input_path)
         .arg("-f")
@@ -69,6 +70,7 @@ fn test_comments_between_array_elements() {
 
     Command::cargo_bin("oto")
         .unwrap()
+        .arg("convert")
         .arg("-i")
         .arg(input_path)
         .arg("-f")
@@ -116,6 +118,7 @@ fn test_comments_dont_repeat() {
 
     Command::cargo_bin("oto")
         .unwrap()
+        .arg("convert")
         .arg("-i")
         .arg(input_path)
         .arg("-f")
@@ -164,6 +167,7 @@ fn test_nested_objects_with_individual_comments() {
 
     Command::cargo_bin("oto")
         .unwrap()
+        .arg("convert")
         .arg("-i")
         .arg(input_path)
         .arg("-f")
@@ -207,6 +211,7 @@ fn test_complex_json_fixture_comments() {
 
     Command::cargo_bin("oto")
         .unwrap()
+        .arg("convert")
         .arg("-i")
         .arg(input_path)
         .arg("-o")
@@ -260,6 +265,7 @@ fn test_inline_comments() {
 
     Command::cargo_bin("oto")
         .unwrap()
+        .arg("convert")
         .arg("-i")
         .arg(input_path)
         .arg("-f")
@@ -299,6 +305,7 @@ fn test_empty_lines_between_elements() {
 
     Command::cargo_bin("oto")
         .unwrap()
+        .arg("convert")
         .arg("-i")
         .arg(input_path)
         .arg("-f")

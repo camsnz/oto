@@ -3,9 +3,11 @@ use predicates::prelude::*;
 use std::fs;
 use tempfile::TempDir;
 
-/// Helper to create a test command
+/// Helper to create a test command with convert subcommand
 fn oto_cmd() -> Command {
-    Command::cargo_bin("oto").unwrap()
+    let mut cmd = Command::cargo_bin("oto").unwrap();
+    cmd.arg("convert");
+    cmd
 }
 
 #[test]
@@ -40,8 +42,7 @@ fn test_json5_multi_line_comments() {
     let mut cmd = oto_cmd();
     cmd.write_stdin(json5_input)
         .arg("-f").arg("json")
-        .arg("-t").arg("json")
-        .arg("-p");
+        .arg("-t").arg("json");
     
     cmd.assert()
         .success()
@@ -136,8 +137,7 @@ fn test_json5_unquoted_keys() {
     let mut cmd = oto_cmd();
     cmd.write_stdin(json5_input)
         .arg("-f").arg("json")
-        .arg("-t").arg("json")
-        .arg("-p");
+        .arg("-t").arg("json");
     
     cmd.assert()
         .success()

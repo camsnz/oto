@@ -1,3 +1,5 @@
+//! Comment preservation system
+
 use anyhow::Result;
 use std::collections::{HashMap, HashSet};
 

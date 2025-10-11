@@ -5,7 +5,7 @@ use tempfile::TempDir;
 
 /// Helper to create a test command
 fn oto_cmd() -> Command {
-    Command::cargo_bin("oto").unwrap()
+    { let mut cmd = Command::cargo_bin("oto").unwrap(); cmd.arg("convert"); cmd }
 }
 
 /// Generate a complex JSON structure scaled by a factor

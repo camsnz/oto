@@ -1,4 +1,10 @@
+//! Warning system for unsupported features
+
+pub mod detection;
+
 use std::fmt;
+
+pub use detection::{detect_yaml_unsupported_features, detect_xml_unsupported_features};
 
 /// Represents a warning about an unsupported feature
 #[derive(Debug, Clone)]

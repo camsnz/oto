@@ -8,7 +8,7 @@
 <root xmlns="http://example.com/default" 
       xmlns:app="http://example.com/app"
       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-      xsi:schemaLocation="http://example.com/default schema.xsd">
+      xsi:schemaLocation="http://example.com/default/schema.xsd">
   
   <!-- Namespaced elements -->
   <app:metadata version="1.0" created="2024-01-15">
@@ -113,4 +113,3 @@ def hello():
     <!-- This is after -->
   </block>
 </root>
-

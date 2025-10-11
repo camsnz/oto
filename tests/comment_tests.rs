@@ -21,6 +21,7 @@ fn test_json_to_yaml_comment_translation() {
 
     Command::cargo_bin("oto")
         .unwrap()
+        .arg("convert")
         .arg("-i")
         .arg(input_path)
         .arg("-f")
@@ -69,6 +70,7 @@ fn test_json_to_xml_comment_translation() {
 
     Command::cargo_bin("oto")
         .unwrap()
+        .arg("convert")
         .arg("-i")
         .arg(input_path)
         .arg("-f")
@@ -112,6 +114,7 @@ fn test_multiple_comments_on_key() {
 
     Command::cargo_bin("oto")
         .unwrap()
+        .arg("convert")
         .arg("-i")
         .arg(input_path)
         .arg("-f")
@@ -149,6 +152,7 @@ fn test_json5_multiline_comments() {
 
     Command::cargo_bin("oto")
         .unwrap()
+        .arg("convert")
         .arg("-i")
         .arg(input_path)
         .arg("-f")
@@ -181,6 +185,7 @@ fn test_json_without_comments_still_works() {
 
     Command::cargo_bin("oto")
         .unwrap()
+        .arg("convert")
         .arg("-i")
         .arg(input_path)
         .arg("-f")
@@ -216,6 +221,7 @@ fn test_comments_with_special_characters() {
 
     Command::cargo_bin("oto")
         .unwrap()
+        .arg("convert")
         .arg("-i")
         .arg(input_path)
         .arg("-f")
@@ -256,6 +262,7 @@ fn test_nested_structure_with_comments() {
 
     Command::cargo_bin("oto")
         .unwrap()
+        .arg("convert")
         .arg("-i")
         .arg(input_path)
         .arg("-f")
@@ -297,6 +304,7 @@ fn test_comment_round_trip_preserves_data() {
     // Convert JSON to YAML
     Command::cargo_bin("oto")
         .unwrap()
+        .arg("convert")
         .arg("-i")
         .arg(input_path)
         .arg("-f")
@@ -314,6 +322,7 @@ fn test_comment_round_trip_preserves_data() {
     // Convert YAML back to JSON
     Command::cargo_bin("oto")
         .unwrap()
+        .arg("convert")
         .arg("-i")
         .arg(yaml_path)
         .arg("-f")

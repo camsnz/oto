@@ -1,0 +1,265 @@
+# OTO Project Refactoring Plan
+
+## Current State
+Single-mode CLI tool in a monolithic `src/main.rs` with some separate modules.
+
+## Goal
+Multi-mode CLI tool with clean architecture following Rust best practices.
+
+## New Structure
+
+```
+oto/
+├── Cargo.toml
+├── src/
+│   ├── main.rs                    # Thin CLI router (~50 lines)
+│   ├── lib.rs                     # Public API exports
+│   │
+│   ├── cli/                       # CLI layer
+│   │   ├── mod.rs
+│   │   ├── args.rs                # Clap argument definitions
+│   │   ├── convert.rs             # Convert subcommand
+│   │   └── explain.rs             # Explain subcommand (future)
+│   │
+│   ├── formats/                   # Format handling
+│   │   ├── mod.rs
+│   │   ├── json.rs                # JSON parsing/serialization
+│   │   ├── yaml.rs                # YAML parsing/serialization
+│   │   ├── xml.rs                 # XML parsing/serialization
+│   │   └── detection.rs           # Format auto-detection
+│   │
+│   ├── comments/                  # Comment preservation
+│   │   ├── mod.rs
+│   │   ├── extract.rs             # Extract comments from source
+│   │   ├── insert.rs              # Insert comments into output
+│   │   └── types.rs               # Comment data structures
+│   │
+│   ├── warnings/                  # Warning system
+│   │   ├── mod.rs
+│   │   ├── collector.rs           # Warning collection
+│   │   └── detection.rs           # Feature detection
+│   │
+│   ├── converter.rs               # Core conversion logic
+│   └── error.rs                   # Error types
+│
+├── tests/
+│   ├── integration/               # Integration tests
+│   │   ├── mod.rs
+│   │   ├── convert_tests.rs
+│   │   └── explain_tests.rs
+│   ├── acceptance_tests.rs        # End-to-end tests
+│   └── ...
+│
+└── docs/
+    ├── req/
+    └── llm/
+```
+
+## Module Responsibilities
+
+### `src/main.rs`
+- Parse top-level CLI args
+- Route to subcommands
+- Handle errors at top level
+- ~50 lines, minimal logic
+
+### `src/lib.rs`
+- Export public API for library use
+- Re-export key types and functions
+- Enable `oto` as both binary and library
+
+### `src/cli/`
+**`args.rs`**
+- Define all Clap structs
+- `OtoArgs` - top level
+- `ConvertArgs` - convert subcommand
+- `ExplainArgs` - explain subcommand
+- Format enum
+
+**`convert.rs`**
+- `pub fn execute(args: ConvertArgs) -> Result<()>`
+- Convert subcommand implementation
+- Handles I/O, calls converter
+
+**`explain.rs`**
+- `pub fn execute(args: ExplainArgs) -> Result<()>`
+- Explain subcommand implementation (future)
+
+### `src/formats/`
+**`mod.rs`**
+- Public interface for format operations
+- `Format` enum
+
+**`json.rs`**
+- `parse(data: &str) -> Result<Value>`
+- `serialize(value: &Value, pretty: bool) -> Result<String>`
+
+**`yaml.rs`**
+- `parse(data: &str) -> Result<Value>`
+- `serialize(value: &Value) -> Result<String>`
+
+**`xml.rs`**
+- `parse(data: &str) -> Result<Value>`
+- `serialize(value: &Value, pretty: bool) -> Result<String>`
+
+**`detection.rs`**
+- `detect_format(path: &Path) -> Result<Format>`
+- `detect_from_content(data: &str) -> Format`
+
+### `src/comments/`
+**`types.rs`**
+- `Comment` struct
+- `CommentMap` struct
+- `CommentPosition` enum (if needed)
+
+**`extract.rs`**
+- `extract_json_comments(source: &str) -> Result<CommentMap>`
+- `extract_yaml_comments(source: &str) -> Result<CommentMap>`
+- `extract_xml_comments(source: &str) -> Result<CommentMap>`
+
+**`insert.rs`**
+- `insert_json_comments(output: &str, comments: &CommentMap) -> Result<String>`
+- `insert_yaml_comments(output: &str, comments: &CommentMap) -> Result<String>`
+- `insert_xml_comments(output: &str, comments: &CommentMap) -> Result<String>`
+
+### `src/warnings/`
+**`collector.rs`**
+- `Warning` struct
+- `WarningCollector` struct
+
+**`detection.rs`**
+- `detect_yaml_features(input: &str) -> WarningCollector`
+- `detect_xml_features(input: &str) -> WarningCollector`
+
+### `src/converter.rs`
+Core conversion orchestration:
+```rust
+pub struct ConversionOptions {
+    pub from_format: Format,
+    pub to_format: Format,
+    pub pretty: bool,
+    pub minify: bool,
+    pub process_comments: bool,
+}
+
+pub fn convert(
+    input: &str,
+    options: ConversionOptions,
+) -> Result<(String, WarningCollector)> {
+    // 1. Extract comments
+    // 2. Parse input
+    // 3. Detect unsupported features
+    // 4. Serialize output
+    // 5. Insert comments
+    // 6. Return output + warnings
+}
+```
+
+### `src/error.rs`
+Custom error types:
+```rust
+#[derive(Debug, thiserror::Error)]
+pub enum OtoError {
+    #[error("Failed to parse {format} input: {source}")]
+    ParseError {
+        format: String,
+        source: anyhow::Error,
+    },
+    
+    #[error("Failed to serialize to {format}: {source}")]
+    SerializeError {
+        format: String,
+        source: anyhow::Error,
+    },
+    
+    #[error("IO error: {0}")]
+    IoError(#[from] std::io::Error),
+    
+    #[error("Format detection failed: {0}")]
+    FormatDetectionError(String),
+}
+
+pub type Result<T> = std::result::Result<T, OtoError>;
+```
+
+## Migration Steps
+
+1. ✅ Remove old `<i t="...">` format support
+2. Create `src/lib.rs`
+3. Create directory structure
+4. Move `xml.rs`, `warnings.rs`, `feature_detection.rs`, `comments.rs` to new locations
+5. Create `src/formats/json.rs` and `src/formats/yaml.rs`
+6. Create `src/formats/detection.rs`
+7. Create `src/converter.rs`
+8. Create `src/error.rs`
+9. Create `src/cli/args.rs` with subcommand structure
+10. Create `src/cli/convert.rs`
+11. Refactor `src/main.rs` to route commands
+12. Update all tests
+13. Update documentation
+
+## CLI Interface
+
+### Current (v1.x)
+```bash
+oto -i input.json -o output.yaml
+oto -f json -t xml < input.json > output.xml
+```
+
+### New (v2.0)
+```bash
+# Convert subcommand (same functionality, explicit)
+oto convert -i input.json -o output.yaml
+oto convert -f json -t xml < input.json > output.xml
+
+# Explain subcommand (future)
+oto explain input.json
+oto explain --format xml data.xml
+```
+
+### Backward Compatibility
+We are in an alpha development stage, no backwards compatibility is required.
+
+
+### Commands
+- Detect first arg as the subcommand
+- If no subcommand, print error stating command required and print top level usage statement
+
+Example:
+```rust
+if args.len() > 1 && !args[1].starts_with('-') && args[1] != "convert" && args[1] != "explain" {
+    // Legacy mode: treat as convert command
+    // Insert "convert" into args
+}
+```
+
+## Benefits
+
+1. **Scalability:** Easy to add new subcommands
+2. **Testability:** Each module is independently testable
+3. **Library Use:** Can use `oto` as a library in other projects
+4. **Maintainability:** Clear separation of concerns
+5. **Standard Pattern:** Follows Rust community best practices
+6. **Performance:** No performance impact, just organization
+
+## Risks
+
+1. **Test Updates:** All tests need path updates
+2. **Migration Effort:** Significant refactoring required
+
+## Timeline
+
+- Phase 1: Structure & Core (remove old format, create structure) - This session
+- Phase 2: Convert Command (move existing logic) - This session  
+- Phase 3: Testing & Documentation - This session
+- Phase 4: Explain Command - Future session
+
+## Success Criteria
+
+- [x] All tests pass
+- [ ] Code organization follows new structure
+- [ ] `oto convert` works identically to current `oto`
+- [ ] Library can be imported and used
+- [ ] Documentation updated
+- [ ] Backward compatibility maintained
+

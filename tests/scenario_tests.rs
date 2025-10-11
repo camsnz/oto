@@ -3,7 +3,7 @@ use std::fs;
 
 /// Helper to run oto conversion
 fn convert(input: &str, from_format: &str, to_format: &str) -> String {
-    let mut cmd = Command::cargo_bin("oto").unwrap();
+    let mut cmd = { let mut cmd = Command::cargo_bin("oto").unwrap(); cmd.arg("convert"); cmd };
     cmd.write_stdin(input)
         .arg("-f")
         .arg(from_format)
