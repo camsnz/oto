@@ -104,7 +104,7 @@ cargo test
 - Test execution commands
 - Known limitations
 
-**EXAMPLES.md**
+**doc/EXAMPLES.md**
 - Practical usage examples
 - Common workflows
 - Real-world scenarios
@@ -115,7 +115,7 @@ cargo test
 
 **Format**: Markdown files with `.req` extension
 
-**Location**: `docs/req/` or project root
+**Location**: `doc/req/`
 
 **Content**:
 - Feature descriptions
@@ -146,7 +146,7 @@ All conversions must preserve the original order of object keys and array elemen
 
 **Format**: Markdown files with `.llm` extension
 
-**Location**: `docs/llm/` or project root
+**Location**: `doc/llm/`
 
 **Content**:
 - Implementation summaries
@@ -216,7 +216,7 @@ Every README.md must include:
 2. Write acceptance tests first (TDD approach)
 3. Implement feature with unit tests for complex logic
 4. Update README with usage examples
-5. Document in EXAMPLES.md if workflow is complex
+5. Document in doc/EXAMPLES.md if workflow is complex
 6. Add LLM completion notes for context
 
 ## File Organization
@@ -224,19 +224,32 @@ Every README.md must include:
 ```
 oto/
 ├── README.md              - Main documentation
-├── AGENTS                 - This file
-├── EXAMPLES.md            - Usage examples
+├── AGENTS.md              - This file (project guidelines)
 ├── Cargo.toml             - Dependencies and metadata
 ├── src/
-│   └── main.rs           - Application code
+│   ├── lib.rs            - Library interface
+│   ├── main.rs           - CLI entry point
+│   ├── cli/              - CLI subcommands
+│   ├── formats/          - Format handlers (JSON, YAML, XML)
+│   ├── comments/         - Comment preservation system
+│   ├── warnings/         - Warning system
+│   ├── converter.rs      - Core conversion logic
+│   └── error.rs          - Error types
 ├── tests/
 │   ├── README.md         - Test documentation
 │   ├── acceptance_tests.rs
 │   ├── run_acceptance_tests.sh
 │   └── fixtures/         - Test data
-├── docs/
+├── cmd/
+│   ├── ci-build-all.sh   - Cross-platform build script (Unix)
+│   └── ci-build-all.ps1  - Cross-platform build script (Windows)
+├── doc/
+│   ├── BUILD.md          - Build instructions
+│   ├── EXAMPLES.md       - Usage examples
 │   ├── req/              - Requirement specifications
 │   └── llm/              - LLM-generated notes
+├── .github/
+│   └── workflows/        - CI/CD workflows
 └── .gitignore
 ```
 
@@ -259,7 +272,7 @@ cargo test
 ./tests/run_acceptance_tests.sh
 
 # Run
-./target/release/oto -i input.json -o output.yaml
+./target/release/oto convert -i input.json -o output.yaml
 
 # Lint
 cargo clippy

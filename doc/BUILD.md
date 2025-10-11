@@ -161,47 +161,32 @@ codesign -s "Developer ID Application: Your Name" target/release/oto
 
 ### Build all targets (requires cross)
 
-Create a `build-all.sh` script:
+OTO includes automated build scripts for all platforms:
+- **Unix/Linux/macOS**: `cmd/ci-build-all.sh`
+- **Windows (PowerShell)**: `cmd/ci-build-all.ps1`
 
+**Usage:**
 ```bash
-#!/bin/bash
-set -e
+# Build all platforms
+./cmd/ci-build-all.sh
 
-TARGETS=(
-  "x86_64-unknown-linux-gnu"
-  "x86_64-unknown-linux-musl"
-  "x86_64-pc-windows-msvc"
-  "aarch64-apple-darwin"
-  "x86_64-apple-darwin"
-)
-
-VERSION=$(cargo pkgid | cut -d# -f2)
-
-for target in "${TARGETS[@]}"; do
-  echo "Building for $target..."
-  cross build --release --target "$target"
-  
-  # Create archive
-  if [[ $target == *"windows"* ]]; then
-    cd "target/$target/release"
-    zip "../../../oto-${VERSION}-${target}.zip" oto.exe
-    cd ../../..
-  else
-    cd "target/$target/release"
-    tar -czf "../../../oto-${VERSION}-${target}.tar.gz" oto
-    cd ../../..
-  fi
-done
-
-echo "All builds complete!"
-ls -lh oto-*.{tar.gz,zip}
+# Build specific platform
+./cmd/ci-build-all.sh linux    # Linux only
+./cmd/ci-build-all.sh macos    # macOS only
+./cmd/ci-build-all.sh windows  # Windows only
 ```
 
-Make it executable:
-```bash
-chmod +x build-all.sh
-./build-all.sh
+**Windows (PowerShell):**
+```powershell
+.\cmd\ci-build-all.ps1
+.\cmd\ci-build-all.ps1 -Platform linux
 ```
+
+The scripts automatically:
+- Build for all specified targets using `cross`
+- Create distributable archives (`.tar.gz` or `.zip`)
+- Generate SHA256 checksums
+- Place everything in the `dist/` directory
 
 ## Troubleshooting
 

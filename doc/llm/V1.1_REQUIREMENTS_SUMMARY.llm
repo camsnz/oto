@@ -215,7 +215,7 @@ test_comment_positions()
 - Show array mapping examples
 - Document comment support
 
-### EXAMPLES.md
+### doc/EXAMPLES.md
 - Add JSON5 comment examples
 - Show XML type attribute usage
 - Demonstrate array conversions

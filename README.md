@@ -13,7 +13,7 @@ A versatile CLI tool and library for converting between YAML, JSON, and XML form
 
 ### Prebuilt Binaries
 
-Download the latest release for your platform from the [releases page](https://github.com/yourusername/oto/releases):
+Download the latest release for your platform from the [releases page](https://github.com/camsnz/oto/releases):
 
 - **Linux x86_64**: `oto-*-x86_64-unknown-linux-gnu.tar.gz`
 - **Windows x86_64**: `oto-*-x86_64-pc-windows-msvc.zip`
@@ -42,12 +42,12 @@ cargo build
 cargo build --release
 
 # Cross-compile for all platforms (requires 'cross')
-./build-all.sh
+./cmd/ci-build-all.sh
 ```
 
 Binary location: `target/release/oto` (or `target/debug/oto`)
 
-For detailed build instructions including cross-compilation, see [BUILD.md](BUILD.md).
+For detailed build instructions including cross-compilation, see [BUILD.md](doc/BUILD.md).
 
 ### Test
 

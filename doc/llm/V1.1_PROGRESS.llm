@@ -160,7 +160,7 @@ pub fn is_homogeneous_array(arr: &[Value]) -> Option<&'static str> {
 
 ### Phase 5: Documentation
 - [ ] Update README.md with v1.1 features
-- [ ] Update EXAMPLES.md with type attributes and arrays
+- [ ] Update doc/EXAMPLES.md with type attributes and arrays
 - [ ] Document breaking changes (XML format)
 - [ ] Add migration guide
 

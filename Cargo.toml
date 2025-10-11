@@ -5,7 +5,7 @@ edition = "2021"
 authors = ["OTO Contributors"]
 description = "One To One - Convert between YAML, JSON, and XML formats with order preservation and comment support"
 license = "MIT OR Apache-2.0"
-repository = "https://github.com/yourusername/oto"
+repository = "https://github.com/camsnz/oto"
 keywords = ["json", "yaml", "xml", "converter", "cli"]
 categories = ["command-line-utilities", "development-tools"]
 

@@ -126,7 +126,6 @@ Final structure:
 oto/
 ├── AGENTS                        # Development guidelines
 ├── README.md                     # Main documentation (updated)
-├── EXAMPLES.md                   # Usage examples
 ├── Cargo.toml                    # Dependencies
 ├── .gitignore                    # Updated for docs
 ├── src/
@@ -136,12 +135,13 @@ oto/
 │   ├── acceptance_tests.rs      # 16 tests
 │   ├── run_acceptance_tests.sh  # 13 tests
 │   └── fixtures/
-└── docs/
+└── doc/
     ├── req/
     │   └── order-preservation.req
-    └── llm/
-        ├── TEST_SUMMARY.llm
-        └── AGENTS_SETUP.llm
+    ├── llm/
+    │   ├── TEST_SUMMARY.llm
+    │   └── AGENTS_SETUP.llm
+    └── EXAMPLES.md               # Usage examples
 ```
 
 ## Benefits

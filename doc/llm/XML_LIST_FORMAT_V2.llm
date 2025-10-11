@@ -166,7 +166,7 @@ Used provided `sample.xml` with nested product catalog:
 - New section: "Standard XML Arrays"
 - Updated examples with new element names
 
-### EXAMPLES.md
+### doc/EXAMPLES.md
 - Updated XML array examples
 - Added standard XML array detection example
 - Added note about repeated element detection

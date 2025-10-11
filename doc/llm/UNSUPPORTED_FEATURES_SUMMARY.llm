@@ -90,7 +90,7 @@ Implemented comprehensive handling for YAML and XML features that cannot be tran
 - Explains "No Warnings" scenarios
 - Documents stable behavior despite warnings
 
-### EXAMPLES.md
+### doc/EXAMPLES.md
 - New section: "Unsupported Features and Warnings"
 - Real-world examples with YAML anchors/aliases
 - Real-world examples with XML attributes/CDATA

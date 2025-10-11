@@ -53,7 +53,7 @@ Major enhancement to add:
 
 ### Phase 6: Documentation
 1. Update README with new capabilities
-2. Update EXAMPLES.md with comment and type examples
+2. Update doc/EXAMPLES.md with comment and type examples
 3. Create migration guide if breaking changes
 4. Update AGENTS if testing approach changes
 

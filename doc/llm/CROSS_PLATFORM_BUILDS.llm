@@ -62,7 +62,7 @@ Implemented comprehensive cross-platform build system for OTO, enabling distribu
 
 ### 2. Build Scripts
 
-#### Bash Script (`build-all.sh`)
+#### Bash Script (`cmd/ci-build-all.sh`)
 - **Platform**: Linux/macOS/WSL
 - **Features**:
   - Colored output for better readability
@@ -74,10 +74,10 @@ Implemented comprehensive cross-platform build system for OTO, enabling distribu
 
 **Usage:**
 ```bash
-./build-all.sh              # Build all platforms
-./build-all.sh linux        # Linux only
-./build-all.sh macos        # macOS only
-./build-all.sh windows      # Windows only
+./cmd/ci-build-all.sh              # Build all platforms
+./cmd/ci-build-all.sh linux        # Linux only
+./cmd/ci-build-all.sh macos        # macOS only
+./cmd/ci-build-all.sh windows      # Windows only
 ```
 
 **Requirements:**
@@ -88,7 +88,7 @@ Implemented comprehensive cross-platform build system for OTO, enabling distribu
 - Archives: `dist/oto-<version>-<target>.<ext>`
 - Checksums: `dist/oto-<version>-<target>.<ext>.sha256`
 
-#### PowerShell Script (`build-all.ps1`)
+#### PowerShell Script (`cmd/ci-build-all.ps1`)
 - **Platform**: Windows (PowerShell)
 - **Features**:
   - Same functionality as bash script
@@ -98,10 +98,10 @@ Implemented comprehensive cross-platform build system for OTO, enabling distribu
 
 **Usage:**
 ```powershell
-.\build-all.ps1                      # Build all platforms
-.\build-all.ps1 -Platform linux      # Linux only
-.\build-all.ps1 -Platform macos      # macOS only
-.\build-all.ps1 -Platform windows    # Windows only
+.\cmd\ci-build-all.ps1                      # Build all platforms
+.\cmd\ci-build-all.ps1 -Platform linux      # Linux only
+.\cmd\ci-build-all.ps1 -Platform macos      # macOS only
+.\cmd\ci-build-all.ps1 -Platform windows    # Windows only
 ```
 
 ### 3. Cargo.toml Enhancements
@@ -207,7 +207,7 @@ cargo install oto  # From crates.io
 
 **Option 3: Build from Source**
 ```bash
-git clone https://github.com/yourusername/oto
+git clone https://github.com/camsnz/oto
 cd oto
 cargo install --path .
 ```
@@ -220,7 +220,7 @@ cargo install --path .
 cargo install cross
 
 # Build all platforms
-./build-all.sh
+./cmd/ci-build-all.sh
 
 # Or build specific platform
 cross build --release --target x86_64-unknown-linux-musl

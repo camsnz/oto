@@ -181,7 +181,7 @@ oto/
 - Updated limitations section
 - Added type shorthand reference
 
-### EXAMPLES.md
+### doc/EXAMPLES.md
 - New section: "New in v1.1"
 - JSON5 examples with comments
 - XML type attribute examples
