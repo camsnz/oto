@@ -38,12 +38,29 @@ cargo install --path .
 npm install oto-wasm
 
 # Or build from source
-npm run build         # For bundlers
-npm run build:web     # For browsers
-npm run build:node    # For Node.js
+cd app/npm
+npm run build         # Builds all targets (bundler, web, node)
 ```
 
-See [doc/WASM.md](doc/WASM.md) for detailed WebAssembly usage and examples.
+See [app/npm/README.md](app/npm/README.md) for npm package details and [doc/WASM.md](doc/WASM.md) for usage examples.
+
+### Web App
+
+Try OTO in your browser with our interactive web app:
+
+```bash
+# Build WASM package first
+cd app/npm && npm run build && cd ../web
+
+# Install dependencies and run dev server
+npm install
+npm run dev
+
+# Or use Task from project root
+task web:dev
+```
+
+Visit `http://localhost:5173` to use the app. See [app/web/README.md](app/web/README.md) for details.
 
 ## Quick Start
 

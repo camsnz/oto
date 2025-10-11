@@ -1,0 +1,335 @@
+# App Structure Reorganization
+
+**Date**: 2025-10-11  
+**Status**: Complete  
+**Version**: 2.1
+
+## Overview
+
+Reorganized OTO project structure to properly separate distribution formats under `app/` directories, with dedicated builds for npm package (WASM) and interactive web application.
+
+## Motivation
+
+1. **Multi-target distribution**: OTO now distributes as:
+   - CLI binary (cargo)
+   - npm package (WASM)
+   - Web application (Vite + Preact)
+   - Future: brew, golang library, java library
+
+2. **Clean separation**: Each distribution format has its own directory with dedicated build configuration, documentation, and dependencies
+
+3. **Scalability**: Prepares for future distribution targets (brew, go, java) under standardized `app/` structure
+
+## New Structure
+
+```
+app/
+├── npm/              - npm package distribution
+│   ├── package.json  - Build scripts, exports config
+│   ├── README.md     - npm-specific documentation
+│   ├── example.js    - Node.js usage example
+│   └── dist/         - Build outputs (gitignored)
+│       ├── bundler/  - For Webpack/Vite/Parcel
+│       ├── web/      - For ES modules in browsers
+│       └── node/     - For Node.js/CommonJS
+└── web/              - Interactive web application
+    ├── package.json  - Vite + Preact dependencies
+    ├── README.md     - Web app documentation
+    ├── vite.config.ts
+    ├── index.html
+    ├── src/
+    │   ├── main.tsx  - Entry point
+    │   ├── app.tsx   - Main OTO converter UI
+    │   ├── app.css   - Application styles
+    │   └── index.css - Global styles
+    └── dist/         - Production build (gitignored)
+```
+
+## Changes Made
+
+### 1. NPM Package (`app/npm/`)
+
+**Moved**:
+- `package.json` → `app/npm/package.json`
+- `examples/wasm/nodejs-example.js` → `app/npm/example.js`
+
+**Updated package.json**:
+- Build outputs to `dist/` subdirectories: `dist/bundler/`, `dist/web/`, `dist/node/`
+- Updated build scripts to run from project root with relative paths
+- Added modern `exports` field for proper ESM/CommonJS resolution
+- Added `prepublishOnly` hook to ensure builds before publishing
+
+**Build commands**:
+```bash
+npm run build          # All targets
+npm run build:bundler  # Webpack/Vite/Parcel
+npm run build:web      # Browser ES modules
+npm run build:node     # Node.js/CommonJS
+npm run clean          # Remove dist/
+npm run pack           # Create tarball
+```
+
+### 2. Web Application (`app/web/`)
+
+**Created**:
+- Full Preact + TypeScript + Vite application
+- Modern, responsive UI for format conversion
+- Real-time conversion with WASM integration
+- Features:
+  - Format selection (JSON ↔ YAML ↔ XML)
+  - Minify and preserve comments options
+  - Example data loading
+  - Copy to clipboard
+  - Warning display
+  - Error handling
+
+**Key files**:
+- `src/app.tsx`: Main converter component with WASM integration
+- `src/app.css`: Modern, responsive styling with gradient accents
+- `vite.config.ts`: Configured for WASM module handling
+- `package.json`: Links to `oto-wasm` npm package
+
+**Features**:
+- 🎨 Beautiful gradient UI (purple/blue theme)
+- 📱 Responsive design (mobile-first)
+- ⚡ Fast hot module replacement (HMR)
+- 🔄 Auto-convert on input changes
+- 💬 Comment preservation toggle
+- 📦 Minify output option
+- ⚠️ Warning display for unsupported features
+- 📋 Copy output to clipboard
+
+### 3. Task Runner Updates
+
+**Added tasks in `Taskfile.yml`**:
+
+```yaml
+npm:build      # Build WASM package
+npm:clean      # Clean build artifacts
+npm:pack       # Create npm tarball
+
+web:dev        # Start dev server
+web:build      # Build for production
+web:preview    # Preview production build
+
+app:install    # Install all app dependencies
+app:build      # Build all apps
+```
+
+**Usage**:
+```bash
+task --list           # Show all available tasks
+task npm:build        # Build WASM package
+task web:dev          # Start web app at localhost:5173
+task app:build        # Build both npm package and web app
+```
+
+### 4. Documentation Updates
+
+**Created**:
+- `app/npm/README.md`: NPM package documentation with API reference
+- `app/web/README.md`: Web app development and deployment guide
+- `doc/WASM_SETUP.md`: Guide for switching from Homebrew Rust to rustup
+
+**Updated**:
+- `README.md`: Added web app section, updated npm package info
+- `AGENTS.md`: Updated file organization diagram and quick reference
+- `.gitignore`: Added `app/npm/dist/` and `app/web/dist/`
+
+### 5. WASM Integration
+
+**app.tsx integration**:
+```typescript
+// Dynamic WASM import
+const wasm = await import('oto-wasm/web');
+await wasm.default(); // Initialize
+
+// Conversion
+const result = wasm.oto_convert(
+  input, 
+  fromFormat, 
+  toFormat, 
+  minify, 
+  preserveComments
+);
+```
+
+**Vite configuration**:
+- Excluded `oto-wasm` from optimization (avoid double-bundling)
+- Allowed file serving from parent directories (npm package access)
+
+### 6. Removed/Consolidated
+
+**Removed**:
+- `examples/wasm/browser.html` (replaced by full Preact app)
+- `examples/wasm/bundler-example.js` (documentation in npm README)
+- Old pkg outputs at root (now in `app/npm/dist/`)
+
+**Consolidated**:
+- All WASM examples now in `app/npm/example.js` and `app/web/`
+- Build scripts unified in Taskfile
+
+## Development Workflow
+
+### First-time Setup
+
+```bash
+# 1. Ensure Rust + wasm-pack installed
+rustup target add wasm32-unknown-unknown
+cargo install wasm-pack
+
+# 2. Install app dependencies
+task app:install
+# Or manually:
+cd app/npm && npm install
+cd app/web && npm install
+```
+
+### Development
+
+```bash
+# Terminal 1: Auto-rebuild WASM on Rust changes
+cd app/npm
+npm run build:web  # Or use cargo-watch
+
+# Terminal 2: Web app dev server
+task web:dev
+# Visit http://localhost:5173
+```
+
+### Building for Production
+
+```bash
+# Build everything
+task app:build
+
+# Or individually
+task npm:build    # WASM package
+task web:build    # Web app → app/web/dist/
+```
+
+### Publishing
+
+**NPM Package**:
+```bash
+cd app/npm
+npm version patch  # or minor/major
+npm publish
+```
+
+**Web App**:
+```bash
+cd app/web
+npm run build
+# Deploy dist/ to Netlify, Vercel, GitHub Pages, etc.
+```
+
+## Benefits
+
+### 1. Clear Separation of Concerns
+- Each distribution format is self-contained
+- Dependencies isolated (npm vs web app deps)
+- Build outputs don't conflict
+
+### 2. Scalability
+- Easy to add new distribution targets:
+  - `app/brew/` for Homebrew formula
+  - `app/go/` for Go library bindings
+  - `app/java/` for Java library bindings
+- Consistent structure across all apps
+
+### 3. Developer Experience
+- Taskfile provides unified interface
+- Each app has dedicated README
+- Clear build vs source separation (`dist/` vs `src/`)
+
+### 4. CI/CD Ready
+- Each app can have independent CI jobs
+- Publish triggers can be per-directory
+- Testing isolated per distribution
+
+### 5. Documentation
+- App-specific READMEs at the right level
+- Main README links to app docs
+- AGENTS.md reflects complete structure
+
+## Future Enhancements
+
+### Planned Distributions
+
+**Homebrew (`app/brew/`)**:
+- Formula file for macOS/Linux installation
+- Automated version bumping
+- Bottle builds for multiple platforms
+
+**Go Library (`app/go/`)**:
+- CGO bindings to Rust library
+- Go module with idiomatic API
+- Go examples and tests
+
+**Java Library (`app/java/`)**:
+- JNI bindings to Rust library
+- Maven/Gradle artifacts
+- Java examples and tests
+
+### Web App Enhancements
+
+1. **File drag-and-drop**: Drop files directly into editor
+2. **Syntax highlighting**: CodeMirror or Monaco editor
+3. **Diff view**: Show before/after comparison
+4. **History**: Local storage of recent conversions
+5. **Shareable links**: Encode data in URL for sharing
+6. **Themes**: Light/dark mode toggle
+7. **Keyboard shortcuts**: Quick format switching
+8. **Batch conversion**: Upload multiple files
+
+### NPM Package Enhancements
+
+1. **TypeScript definitions**: Generate .d.ts from Rust types
+2. **Streaming API**: Handle large files
+3. **Worker threads**: Background processing in Node.js
+4. **Browser caching**: Service worker for offline use
+
+## Testing
+
+All existing tests continue to pass:
+- ✅ Rust unit tests
+- ✅ Integration tests  
+- ✅ Acceptance tests
+- ✅ Comment preservation tests
+- ✅ XML format tests
+- ✅ Load tests
+
+New testing needed:
+- [ ] Web app E2E tests (Playwright/Cypress)
+- [ ] NPM package integration tests
+- [ ] Cross-browser WASM compatibility
+- [ ] Performance benchmarks for web
+
+## Migration Notes
+
+**For users of previous structure**:
+
+1. WASM package location changed:
+   - Old: `pkg/`, `pkg-web/`, `pkg-node/`
+   - New: `app/npm/dist/bundler/`, `app/npm/dist/web/`, `app/npm/dist/node/`
+
+2. Build commands changed:
+   - Old: `npm run build` (at root)
+   - New: `task npm:build` or `cd app/npm && npm run build`
+
+3. Examples moved:
+   - Old: `examples/wasm/browser.html`
+   - New: Full Preact app at `app/web/`
+
+4. Documentation split:
+   - NPM: `app/npm/README.md`
+   - Web: `app/web/README.md`
+   - General WASM: `doc/WASM.md`
+
+## Conclusion
+
+This reorganization establishes a scalable, maintainable structure for OTO's multiple distribution formats. The new `app/` hierarchy clearly separates concerns while maintaining consistency, making it easy to add new distribution targets in the future.
+
+The interactive web application provides a modern, user-friendly way to try OTO without installing anything, while the restructured npm package offers a clean, professional interface for programmatic use.
+

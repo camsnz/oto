@@ -6,10 +6,13 @@
 #   - Node.js and npm (for testing)
 #
 # Usage:
-#   ./cmd/build-wasm.sh              # Build all targets
+#   ./cmd/build-wasm.sh              # Build all targets to app/npm/dist/
 #   ./cmd/build-wasm.sh bundler      # Build for bundler only
 #   ./cmd/build-wasm.sh web          # Build for web only
 #   ./cmd/build-wasm.sh node         # Build for Node.js only
+#
+# Note: This script now outputs to app/npm/dist/ directories.
+#       Use 'cd app/npm && npm run build' for the same result.
 
 set -e
 
@@ -63,18 +66,18 @@ FAILED_BUILDS=()
 
 case "$TARGET" in
     bundler)
-        build_target "Bundler (webpack, rollup, parcel)" "pkg" "bundler" || FAILED_BUILDS+=("bundler")
+        build_target "Bundler (webpack, rollup, parcel)" "app/npm/dist/bundler" "bundler" || FAILED_BUILDS+=("bundler")
         ;;
     web)
-        build_target "Web (browser without bundler)" "pkg-web" "web" || FAILED_BUILDS+=("web")
+        build_target "Web (browser without bundler)" "app/npm/dist/web" "web" || FAILED_BUILDS+=("web")
         ;;
     node|nodejs)
-        build_target "Node.js" "pkg-node" "nodejs" || FAILED_BUILDS+=("nodejs")
+        build_target "Node.js" "app/npm/dist/node" "nodejs" || FAILED_BUILDS+=("nodejs")
         ;;
     all|*)
-        build_target "Bundler (webpack, rollup, parcel)" "pkg" "bundler" || FAILED_BUILDS+=("bundler")
-        build_target "Web (browser without bundler)" "pkg-web" "web" || FAILED_BUILDS+=("web")
-        build_target "Node.js" "pkg-node" "nodejs" || FAILED_BUILDS+=("nodejs")
+        build_target "Bundler (webpack, rollup, parcel)" "app/npm/dist/bundler" "bundler" || FAILED_BUILDS+=("bundler")
+        build_target "Web (browser without bundler)" "app/npm/dist/web" "web" || FAILED_BUILDS+=("web")
+        build_target "Node.js" "app/npm/dist/node" "nodejs" || FAILED_BUILDS+=("nodejs")
         ;;
 esac
 
@@ -88,17 +91,18 @@ if [ ${#FAILED_BUILDS[@]} -eq 0 ]; then
     echo -e "${GREEN}All builds completed successfully!${NC}"
     echo ""
     echo "Package outputs:"
-    [ -d "pkg" ] && echo -e "  ${GREEN}✓${NC} pkg/          (Bundler target)"
-    [ -d "pkg-web" ] && echo -e "  ${GREEN}✓${NC} pkg-web/      (Web target)"
-    [ -d "pkg-node" ] && echo -e "  ${GREEN}✓${NC} pkg-node/     (Node.js target)"
+    [ -d "app/npm/dist/bundler" ] && echo -e "  ${GREEN}✓${NC} app/npm/dist/bundler/  (Bundler target)"
+    [ -d "app/npm/dist/web" ] && echo -e "  ${GREEN}✓${NC} app/npm/dist/web/      (Web target)"
+    [ -d "app/npm/dist/node" ] && echo -e "  ${GREEN}✓${NC} app/npm/dist/node/     (Node.js target)"
     echo ""
-    echo "To test:"
-    echo "  ${YELLOW}cd pkg && npm link${NC}"
-    echo "  ${YELLOW}cd pkg-web && npm link${NC}"
-    echo "  ${YELLOW}cd pkg-node && npm link${NC}"
+    echo "Next steps:"
+    echo "  ${YELLOW}cd app/npm && npm link${NC}           # Link npm package locally"
+    echo "  ${YELLOW}cd app/web && npm run dev${NC}        # Start web app dev server"
+    echo "  ${YELLOW}cd app/npm && npm publish${NC}        # Publish to npm"
     echo ""
-    echo "To publish:"
-    echo "  ${YELLOW}cd pkg && npm publish${NC}"
+    echo "Or use Task:"
+    echo "  ${YELLOW}task web:dev${NC}                     # Start web app"
+    echo "  ${YELLOW}task npm:pack${NC}                    # Create tarball"
 else
     echo -e "${RED}Some builds failed:${NC}"
     for target in "${FAILED_BUILDS[@]}"; do

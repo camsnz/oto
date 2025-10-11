@@ -30,4 +30,8 @@ tmp/
 /pkg-node/
 /node_modules/
 package-lock.json
-dist/
+
+# App distributions
+/app/npm/dist/
+/app/web/dist/
+/app/web/node_modules/

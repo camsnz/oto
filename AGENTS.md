@@ -225,6 +225,7 @@ Every README.md must include:
 oto/
 ├── README.md              - Main documentation
 ├── AGENTS.md              - This file (project guidelines)
+├── Taskfile.yml           - Task runner for common commands
 ├── Cargo.toml             - Dependencies and metadata
 ├── src/
 │   ├── lib.rs            - Library interface
@@ -234,18 +235,41 @@ oto/
 │   ├── comments/         - Comment preservation system
 │   ├── warnings/         - Warning system
 │   ├── converter.rs      - Core conversion logic
-│   └── error.rs          - Error types
+│   ├── error.rs          - Error types
+│   └── wasm.rs           - WebAssembly bindings (feature-gated)
 ├── tests/
 │   ├── README.md         - Test documentation
 │   ├── acceptance_tests.rs
 │   ├── run_acceptance_tests.sh
 │   └── fixtures/         - Test data
+├── app/
+│   ├── npm/              - npm package (WASM)
+│   │   ├── package.json  - npm package configuration
+│   │   ├── README.md     - npm package documentation
+│   │   ├── example.js    - Node.js usage example
+│   │   └── dist/         - Build output (gitignored)
+│   │       ├── bundler/  - For Webpack/Vite/Parcel
+│   │       ├── web/      - For browsers
+│   │       └── node/     - For Node.js
+│   └── web/              - Web app (Vite + Preact)
+│       ├── package.json  - Web app dependencies
+│       ├── README.md     - Web app documentation
+│       ├── index.html    - Entry HTML
+│       ├── vite.config.ts
+│       ├── src/
+│       │   ├── main.tsx  - App entry point
+│       │   ├── app.tsx   - Main component
+│       │   └── *.css     - Styles
+│       └── dist/         - Production build (gitignored)
 ├── cmd/
 │   ├── ci-build-all.sh   - Cross-platform build script (Unix)
-│   └── ci-build-all.ps1  - Cross-platform build script (Windows)
+│   ├── ci-build-all.ps1  - Cross-platform build script (Windows)
+│   └── build-wasm.sh     - WASM build helper
 ├── doc/
 │   ├── BUILD.md          - Build instructions
 │   ├── EXAMPLES.md       - Usage examples
+│   ├── WASM.md           - WebAssembly documentation
+│   ├── WASM_SETUP.md     - WASM development setup
 │   ├── req/              - Requirement specifications
 │   └── llm/              - LLM-generated notes
 ├── .github/
@@ -264,20 +288,26 @@ oto/
 ## Quick Reference
 
 ```bash
-# Build
-cargo build --release
-
-# Test
-cargo test
-./tests/run_acceptance_tests.sh
-
-# Run
+# Cargo CLI
+cargo build --release              # Build release binary
+cargo test                         # Run all tests
 ./target/release/oto convert -i input.json -o output.yaml
+cargo clippy                       # Lint
+cargo fmt                          # Format
 
-# Lint
-cargo clippy
+# Task Commands (preferred)
+task --list                        # List all tasks
+task build:release                 # Build release binary
+task test                          # Run tests
+task npm:build                     # Build WASM npm package
+task web:dev                       # Start web app dev server
+task web:build                     # Build web app for production
+task app:install                   # Install dependencies for all apps
+task app:build                     # Build all apps (npm + web)
 
-# Format
-cargo fmt
+# Manual App Commands
+cd app/npm && npm run build        # Build WASM for all targets
+cd app/web && npm run dev          # Run web app dev server
+cd app/web && npm run build        # Build web app for production
 ```
 

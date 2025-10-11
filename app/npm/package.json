@@ -1,0 +1,55 @@
+{
+  "name": "oto-wasm",
+  "version": "0.1.0",
+  "description": "One To One - Convert between YAML, JSON, and XML formats (WebAssembly build)",
+  "main": "dist/bundler/oto_wasm.js",
+  "types": "dist/bundler/oto_wasm.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/bundler/oto_wasm.js",
+      "require": "./dist/node/oto_wasm.js",
+      "types": "./dist/bundler/oto_wasm.d.ts"
+    },
+    "./web": "./dist/web/oto_wasm.js",
+    "./node": "./dist/node/oto_wasm.js"
+  },
+  "files": [
+    "dist/**/*",
+    "example.js",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/camsnz/oto"
+  },
+  "keywords": [
+    "json",
+    "yaml",
+    "xml",
+    "converter",
+    "wasm",
+    "webassembly",
+    "format",
+    "conversion"
+  ],
+  "author": "OTO Contributors",
+  "license": "(MIT OR Apache-2.0)",
+  "bugs": {
+    "url": "https://github.com/camsnz/oto/issues"
+  },
+  "homepage": "https://github.com/camsnz/oto#readme",
+  "scripts": {
+    "build": "npm run build:bundler && npm run build:web && npm run build:node",
+    "build:bundler": "cd ../.. && wasm-pack build --target bundler --out-dir app/npm/dist/bundler --features wasm",
+    "build:web": "cd ../.. && wasm-pack build --target web --out-dir app/npm/dist/web --features wasm",
+    "build:node": "cd ../.. && wasm-pack build --target nodejs --out-dir app/npm/dist/node --features wasm",
+    "clean": "rm -rf dist",
+    "test": "cd ../.. && wasm-pack test --headless --chrome --features wasm",
+    "pack": "npm pack",
+    "prepublishOnly": "npm run build"
+  },
+  "devDependencies": {
+    "wasm-pack": "^0.12.1"
+  }
+}
+

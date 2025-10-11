@@ -23,25 +23,54 @@ tasks:
       - "cargo install cargo-udeps"
       - "cargo install wasm-pack"
   
-  dev:build:wasm:
-    cmd: "wasm-pack build --target bundler --out-dir pkg --features wasm"
-    silent: true
+  # NPM Package (WASM)
+  npm:build:
+    desc: "Build WASM npm package for all targets"
+    dir: app/npm
+    cmd: "npm run build"
 
-  dev:build:wasm:web:
-    cmd: "wasm-pack build --target web --out-dir pkg-web --features wasm"
-    silent: true
+  npm:clean:
+    desc: "Clean npm build artifacts"
+    dir: app/npm
+    cmd: "npm run clean"
 
-  dev:build:wasm:node:
-    cmd: "wasm-pack build --target nodejs --out-dir pkg-node --features wasm"
-    silent: true
+  npm:pack:
+    desc: "Create npm package tarball"
+    dir: app/npm
+    cmds:
+      - task: npm:build
+      - "npm pack"
 
-  dev:build:wasm:all:
-    cmd: "npm run build && npm run build:web && npm run build:node"
-    silent: true
+  # Web App
+  web:dev:
+    desc: "Start web app development server"
+    dir: app/web
+    cmd: "npm run dev"
 
-  dev:run:wasm:browser:
-    cmd: "python3 -m http.server 8000"
-    silent: true
+  web:build:
+    desc: "Build web app for production"
+    dir: app/web
+    cmds:
+      - task: npm:build
+      - "npm run build"
+
+  web:preview:
+    desc: "Preview production web app build"
+    dir: app/web
+    cmd: "npm run preview"
+
+  # Combined app tasks
+  app:install:
+    desc: "Install dependencies for all apps"
+    cmds:
+      - cmd: "cd app/npm && npm install"
+      - cmd: "cd app/web && npm install"
+
+  app:build:
+    desc: "Build all apps"
+    cmds:
+      - task: npm:build
+      - task: web:build
 
   build:
     cmd: "cargo build"
