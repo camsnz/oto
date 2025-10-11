@@ -9,7 +9,40 @@ tasks:
   default:
     cmd: "task --list"
     silent: true
+
+  dev:setup:
+    cmds:
+      - "brew install rustup"
+      - "rustup install stable"
+      - "rustup update stable"
+      - "rustup component add rust-src"
+      - "rustup component add rustfmt"
+      - "rustup component add clippy"
+      - "rustup component add rust-analyzer"
+      - "cargo install cargo-watch"
+      - "cargo install cargo-udeps"
+      - "cargo install wasm-pack"
   
+  dev:build:wasm:
+    cmd: "wasm-pack build --target bundler --out-dir pkg --features wasm"
+    silent: true
+
+  dev:build:wasm:web:
+    cmd: "wasm-pack build --target web --out-dir pkg-web --features wasm"
+    silent: true
+
+  dev:build:wasm:node:
+    cmd: "wasm-pack build --target nodejs --out-dir pkg-node --features wasm"
+    silent: true
+
+  dev:build:wasm:all:
+    cmd: "npm run build && npm run build:web && npm run build:node"
+    silent: true
+
+  dev:run:wasm:browser:
+    cmd: "python3 -m http.server 8000"
+    silent: true
+
   build:
     cmd: "cargo build"
     silent: true
