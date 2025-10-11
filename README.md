@@ -10,6 +10,14 @@ cargo build --release
 
 The binary will be available at `target/release/oto`.
 
+### Install System-wide
+
+```bash
+cargo install --path .
+```
+
+After installation, `oto` will be available in your PATH.
+
 ## Usage
 
 ```bash
@@ -107,4 +115,37 @@ oto -i test.yaml -o test.xml
 # Convert XML back to JSON with pretty printing
 oto -i test.xml -o test_output.json -p
 ```
+
+## Testing
+
+The project includes a comprehensive test suite with 29 tests covering:
+- Round-trip conversions (JSON ↔ YAML ↔ XML)
+- Order preservation (keys and arrays)
+- Complex nested structures
+- All JSON data types
+- Error handling
+- I/O operations (stdin/stdout, files)
+
+### Run Tests
+
+```bash
+# Rust integration tests (16 tests)
+cargo test --test acceptance_tests
+
+# Shell acceptance tests (13 tests)
+./tests/run_acceptance_tests.sh
+
+# Run all tests
+cargo test && ./tests/run_acceptance_tests.sh
+```
+
+See [tests/README.md](tests/README.md) for detailed test documentation.
+
+## Features
+
+- **Order Preservation**: Keys and array elements maintain their original order
+- **Format Auto-detection**: Intelligently detects input/output formats from file extensions or content
+- **Pretty Printing**: Format JSON output with proper indentation
+- **Flexible I/O**: Supports stdin/stdout and file operations
+- **Error Handling**: Clear, contextual error messages
 
