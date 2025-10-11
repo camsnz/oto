@@ -1,11 +1,10 @@
 use anyhow::Result;
 use std::collections::{HashMap, HashSet};
 
-/// Represents a comment and its position relative to data
+/// Represents a comment associated with a data element
 #[derive(Debug, Clone)]
 pub struct Comment {
     pub text: Vec<String>, // Lines of comment text (after stripping ONE marker)
-    pub position: CommentPosition,
 }
 
 impl Comment {
@@ -13,12 +12,6 @@ impl Comment {
     pub fn is_multiline(&self) -> bool {
         self.text.len() > 1
     }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub enum CommentPosition {
-    Before,  // Comment appears before the element
-    After,   // Comment appears after/inline with the element
 }
 
 /// Stores comments associated with JSON paths
@@ -77,7 +70,6 @@ pub fn extract_json5_comments(source: &str) -> Result<CommentMap> {
                 if !multiline_lines.is_empty() {
                     pending_comments.push((Comment {
                         text: multiline_lines.clone(),
-                        position: CommentPosition::Before,
                     }, line_number));
                 }
                 
@@ -102,7 +94,6 @@ pub fn extract_json5_comments(source: &str) -> Result<CommentMap> {
                 if !comment_text.is_empty() {
                     pending_comments.push((Comment {
                         text: vec![comment_text],
-                        position: CommentPosition::Before,
                     }, line_number));
                 }
             } else {
@@ -122,7 +113,6 @@ pub fn extract_json5_comments(source: &str) -> Result<CommentMap> {
             if !comment_text.is_empty() {
                 pending_comments.push((Comment {
                     text: vec![comment_text],
-                    position: CommentPosition::Before,
                 }, line_number));
             }
             continue;
@@ -235,16 +225,15 @@ pub fn extract_yaml_comments(source: &str) -> Result<CommentMap> {
                 };
                 
                 // Associate any pending comments with this key
-                if !pending_comments.is_empty() {
-                    comment_map.add_comment(
-                        path.clone(),
-                        Comment {
-                            text: pending_comments.clone(),
-                            position: CommentPosition::Before,
-                        },
-                    );
-                    pending_comments.clear();
-                }
+                        if !pending_comments.is_empty() {
+                            comment_map.add_comment(
+                                path.clone(),
+                                Comment {
+                                    text: pending_comments.clone(),
+                                },
+                            );
+                            pending_comments.clear();
+                        }
                 
                 // Check if this key has nested content (no value on same line)
                 let rest_of_line = trimmed[colon_pos + 1..].trim();
@@ -284,7 +273,6 @@ pub fn extract_xml_comments(source: &str) -> Result<CommentMap> {
                     // Multi-line XML comment becomes one Comment
                     pending_comments.push(Comment {
                         text: comment_lines.clone(),
-                        position: CommentPosition::Before,
                     });
                     comment_lines.clear();
                 }
@@ -308,7 +296,6 @@ pub fn extract_xml_comments(source: &str) -> Result<CommentMap> {
                 if !comment_text.is_empty() {
                     pending_comments.push(Comment {
                         text: vec![comment_text],
-                        position: CommentPosition::Before,
                     });
                 }
             } else {
@@ -609,7 +596,6 @@ mod tests {
             "/name".to_string(),
             Comment {
                 text: vec!["User name".to_string()],
-                position: CommentPosition::Before,
             },
         );
         
@@ -625,7 +611,6 @@ mod tests {
             "/name".to_string(),
             Comment {
                 text: vec!["User name".to_string()],
-                position: CommentPosition::Before,
             },
         );
         

@@ -1,6 +1,5 @@
 use assert_cmd::Command;
 use std::fs;
-use std::path::Path;
 
 /// Helper to run oto conversion
 fn convert(input: &str, from_format: &str, to_format: &str) -> String {

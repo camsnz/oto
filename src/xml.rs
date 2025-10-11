@@ -3,67 +3,6 @@ use serde_json::{Value, Map};
 use quick_xml::events::Event;
 use quick_xml::Reader;
 
-/// Detect the type of a JSON value for XML type attributes
-pub fn detect_value_type(value: &Value) -> &'static str {
-    match value {
-        Value::Null => "null",
-        Value::Bool(_) => "bool",
-        Value::Number(_) => "num",
-        Value::String(_) => "str",
-        Value::Array(_) => "list",
-        Value::Object(_) => "obj",
-    }
-}
-
-/// Convert shorthand type to full type name
-pub fn expand_type_shorthand(shorthand: &str) -> String {
-    match shorthand {
-        "n" => "num".to_string(),
-        "s" => "str".to_string(),
-        "b" => "bool".to_string(),
-        "x" => "null".to_string(),
-        "o" => "obj".to_string(),
-        "l" => "list".to_string(),
-        _ => shorthand.to_string(), // Return as-is if not recognized
-    }
-}
-
-/// Check if an array is homogeneous (all elements same type)
-pub fn is_homogeneous_array(arr: &[Value]) -> Option<&'static str> {
-    if arr.is_empty() {
-        return Some("str"); // Default for empty arrays
-    }
-    
-    // Get the type of the first element
-    let first_type = match &arr[0] {
-        Value::Null => "null",
-        Value::Bool(_) => "bool",
-        Value::Number(_) => "num",
-        Value::String(_) => "str",
-        Value::Array(_) => "list",
-        Value::Object(_) => "obj",
-    };
-    
-    // Check if all elements have the same type
-    let all_same = arr.iter().all(|v| {
-        let v_type = match v {
-            Value::Null => "null",
-            Value::Bool(_) => "bool",
-            Value::Number(_) => "num",
-            Value::String(_) => "str",
-            Value::Array(_) => "list",
-            Value::Object(_) => "obj",
-        };
-        v_type == first_type
-    });
-    
-    if all_same {
-        Some(first_type)
-    } else {
-        None // Mixed types
-    }
-}
-
 /// Serialize a JSON value to XML with type attributes
 pub fn serialize_to_xml(value: &Value, root_name: Option<&str>) -> Result<String> {
     let mut output = String::from("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
@@ -172,33 +111,6 @@ fn serialize_array(name: &str, arr: &[Value], indent: usize) -> Result<String> {
     }
     
     output.push_str(&format!("{}</{}>\n", indent_str, name));
-    Ok(output)
-}
-
-/// Helper to serialize array items without wrapper
-fn serialize_array_items(arr: &[Value], indent: usize) -> Result<String> {
-    let child_indent_str = "  ".repeat(indent);
-    let mut output = String::new();
-    
-    for item in arr {
-        match item {
-            Value::Null => {
-                output.push_str(&format!("{}<i/>\n", child_indent_str));
-            }
-            val => {
-                let content = match val {
-                    Value::Bool(b) => b.to_string(),
-                    Value::Number(n) => n.to_string(),
-                    Value::String(s) => escape_xml(s),
-                    _ => String::new(),
-                };
-                if !content.is_empty() {
-                    output.push_str(&format!("{}<i>{}</i>\n", child_indent_str, content));
-                }
-            }
-        }
-    }
-    
     Ok(output)
 }
 
@@ -430,41 +342,6 @@ pub fn deserialize_from_xml(xml: &str) -> Result<Value> {
 mod tests {
     use super::*;
     use serde_json::json;
-    
-    #[test]
-    fn test_detect_value_type() {
-        assert_eq!(detect_value_type(&json!(null)), "null");
-        assert_eq!(detect_value_type(&json!(true)), "bool");
-        assert_eq!(detect_value_type(&json!(42)), "num");
-        assert_eq!(detect_value_type(&json!("hello")), "str");
-        assert_eq!(detect_value_type(&json!([])), "list");
-        assert_eq!(detect_value_type(&json!({})), "obj");
-    }
-    
-    #[test]
-    fn test_expand_type_shorthand() {
-        assert_eq!(expand_type_shorthand("n"), "num".to_string());
-        assert_eq!(expand_type_shorthand("s"), "str".to_string());
-        assert_eq!(expand_type_shorthand("b"), "bool".to_string());
-        assert_eq!(expand_type_shorthand("x"), "null".to_string());
-        assert_eq!(expand_type_shorthand("o"), "obj".to_string());
-        assert_eq!(expand_type_shorthand("l"), "list".to_string());
-    }
-    
-    #[test]
-    fn test_is_homogeneous_array() {
-        let nums = vec![json!(1), json!(2), json!(3)];
-        assert_eq!(is_homogeneous_array(&nums), Some("num"));
-        
-        let strs = vec![json!("a"), json!("b")];
-        assert_eq!(is_homogeneous_array(&strs), Some("str"));
-        
-        let mixed = vec![json!(1), json!("two")];
-        assert_eq!(is_homogeneous_array(&mixed), None);
-        
-        let empty: Vec<Value> = vec![];
-        assert_eq!(is_homogeneous_array(&empty), Some("str"));
-    }
     
     #[test]
     fn test_serialize_simple_types() {
