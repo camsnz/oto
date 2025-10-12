@@ -55,19 +55,39 @@ export function EditorPanel({
   return (
     <div className={`editor-panel ${mode}-panel ${loading ? 'panel-loading' : ''}`}>
       <div className="editor-header">
-        <div className="header-content">
-          <div>
-            <span className="header-label">{headerLabel}</span>
-            {conversionOptions && (
-              <ConversionOptions {...conversionOptions} />
-            )}
+        {mode === 'output' ? (
+          <>
+            {/* Row 1: Title and checkboxes */}
+            <div className="header-row header-row-top">
+              <div className="header-label">{headerLabel}</div>
+              {conversionOptions && (
+                <ConversionOptions {...conversionOptions} />
+              )}
+            </div>
+            {/* Row 2: Format buttons */}
+            <div className="header-row header-row-bottom">
+              <FormatButtonGroup
+                selectedFormat={format}
+                onFormatChange={onFormatChange}
+                disabled={disabled || loading}
+              />
+            </div>
+          </>
+        ) : (
+          /* Input panel: single row */
+          <div className="header-content">
+            <div className="header-label">{headerLabel}</div>
+            <FormatButtonGroup
+              selectedFormat={format}
+              onFormatChange={onFormatChange}
+              disabled={disabled || loading}
+            />
+            <div className={`wasm-loading-indicator ${!loading ? 'loaded' : ''}`}>
+              WASM
+            </div>
           </div>
-          <FormatButtonGroup
-            selectedFormat={format}
-            onFormatChange={onFormatChange}
-            disabled={disabled || loading}
-          />
-        </div>
+
+        )}
       </div>
 
       <Editor

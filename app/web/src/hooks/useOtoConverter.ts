@@ -232,21 +232,17 @@ export function useOtoConverter() {
     });
   }, [state.activeInputFormat]);
 
-  // Change input format (and trigger convert if needed)
+  // Change input format
   const setActiveInputFormat = useCallback((format: Format) => {
     setState(prev => ({ ...prev, activeInputFormat: format }));
-    // Trigger convert after state update
-    setTimeout(() => handleConvert(), 0);
-  }, [handleConvert]);
+  }, []);
 
-  // Change output format (and trigger convert if needed)
+  // Change output format
   const setActiveOutputFormat = useCallback((format: Format) => {
     setState(prev => ({ ...prev, activeOutputFormat: format }));
-    // Trigger convert after state update
-    setTimeout(() => handleConvert(), 0);
-  }, [handleConvert]);
+  }, []);
 
-  // Toggle minify (and trigger reconvert)
+  // Toggle minify
   const setMinify = useCallback((value: boolean) => {
     setState(prev => {
       const newInputs = { ...prev.inputs };
@@ -260,10 +256,9 @@ export function useOtoConverter() {
       });
       return { ...prev, minify: value, inputs: newInputs };
     });
-    setTimeout(() => handleConvert(), 0);
-  }, [handleConvert]);
+  }, []);
 
-  // Toggle preserve comments (and trigger reconvert)
+  // Toggle preserve comments
   const setPreserveComments = useCallback((value: boolean) => {
     setState(prev => {
       const newInputs = { ...prev.inputs };
@@ -277,8 +272,21 @@ export function useOtoConverter() {
       });
       return { ...prev, preserveComments: value, inputs: newInputs };
     });
-    setTimeout(() => handleConvert(), 0);
-  }, [handleConvert]);
+  }, []);
+
+  // Auto-convert when formats or options change
+  useEffect(() => {
+    if (state.wasmLoaded) {
+      handleConvert();
+    }
+  }, [
+    state.activeInputFormat,
+    state.activeOutputFormat,
+    state.minify,
+    state.preserveComments,
+    state.wasmLoaded,
+    handleConvert
+  ]);
 
   // Get current state values
   const currentInput = state.inputs[state.activeInputFormat];

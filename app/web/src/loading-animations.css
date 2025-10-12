@@ -154,3 +154,73 @@
   }
 }
 
+/* WASM Loading Indicator (Input Panel) */
+.wasm-loading-indicator {
+  position: absolute;
+  right: 1rem;
+  top: 0;
+  font-size: 4rem;
+  font-weight: 900;
+  letter-spacing: 0.5rem;
+  border-radius: 2rem;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 188, 212, 0.6),
+    rgba(255, 152, 0, 0.6),
+    rgba(0, 188, 212, 0.6)
+  );
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-size: 200% 100%;
+  animation: wasm-slide 2s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 10;
+  opacity: 1;
+  transition: opacity 0.6s ease-out, visibility 0.6s ease-out;
+}
+
+/* Fade out when loaded */
+.wasm-loading-indicator.loaded {
+  opacity: 0;
+  visibility: hidden;
+}
+
+@keyframes wasm-slide {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+/* Input panel needs relative positioning for WASM indicator */
+.input-panel {
+  position: relative;
+}
+
+/* Two-row output header */
+.output-panel .editor-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.header-row {
+  display: flex;
+  align-items: center;
+}
+
+.header-row-top {
+  justify-content: space-between;
+}
+
+.header-row-bottom {
+  justify-content: flex-start;
+}
+

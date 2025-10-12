@@ -78,6 +78,7 @@ export function App() {
           value={inputContent}
           onFormatChange={setActiveInputFormat}
           onChange={updateInput}
+          loading={!wasmLoaded}
           disabled={!wasmLoaded}
           convertButton={{
             enabled: wasmLoaded && needsConversion,
@@ -93,7 +94,7 @@ export function App() {
           value={outputContent}
           onFormatChange={setActiveOutputFormat}
           fromFormat={activeInputFormat}
-          loading={!wasmLoaded}
+          loading={false}
           disabled={!wasmLoaded}
           conversionOptions={{
             minify,
