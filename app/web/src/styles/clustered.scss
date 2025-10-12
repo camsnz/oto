@@ -1,0 +1,188 @@
+/* ===============================
+   Brand Design Tokens (SCSS)
+   =============================== */
+
+/* --- Base scales --- */
+:root {
+    /* Greys */
+    --grey-50:  #FAFDFF;
+    --grey-100: #F7F9FB;
+    --grey-200: #EEF2F5;
+    --grey-300: #E1E6EB;
+    --grey-400: #CBD3DA;
+    --grey-500: #A9B4BF;
+    --grey-600: #7C8692;
+    --grey-700: #58606B;
+    --grey-800: #3A3E45;
+    --grey-900: #1C1E21;
+  
+    /* Cyan */
+    --cyan-50:  #E6FAFE;
+    --cyan-100: #CFF5FB;
+    --cyan-200: #A7E8F2;
+    --cyan-300: #6FD8E7;
+    --cyan-400: #40C8E0;
+    --cyan-500: #00BCD4;
+    --cyan-600: #00A3B8;
+    --cyan-700: #008A9C;
+    --cyan-800: #006F80;
+    --cyan-900: #005764;
+  
+    /* Orange */
+    --orange-50:  #FFF3E0;
+    --orange-100: #FFE0B2;
+    --orange-200: #FFD8A8;
+    --orange-300: #FFCC80;
+    --orange-400: #FFB74D;
+    --orange-500: #FF9800;
+    --orange-600: #FB8C00;
+    --orange-700: #F57C00;
+    --orange-800: #EF6C00;
+    --orange-900: #E65100;
+  
+    /* Support */
+    --soft-cyan-mist: #A7E8F2;
+    --warm-peach-tint: #FFD8A8;
+  
+    /* Semantics */
+    --green-500: #34C759;
+    --red-500:   #E53935;
+    --yellow-600:#FB8C00;
+    --info-500:  var(--cyan-500);
+  
+    /* Motion */
+    --dur-fast: 120ms;
+    --dur-base: 200ms;
+    --dur-slow: 320ms;
+    --ease: cubic-bezier(.2,.8,.2,1);
+  }
+  
+  /* --- Theme: Light (default) --- */
+  :root,
+  .theme-light,
+  [data-theme="light"] {
+    color-scheme: light;
+  
+    /* Roles */
+    --color-bg:        var(--grey-50);
+    --color-surface:   #FFFFFF;
+    --color-elevated:  var(--grey-100);
+    --color-border:    var(--grey-300);
+    --color-text:      var(--grey-900);
+    --color-muted:     var(--grey-600);
+  
+    --color-primary:   var(--cyan-500);
+    --color-accent:    var(--orange-500);
+  
+    --color-success:   var(--green-500);
+    --color-warning:   var(--yellow-600);
+    --color-danger:    var(--red-500);
+    --color-info:      var(--info-500);
+  
+    /* Gradients */
+    --gradient-primary: linear-gradient(135deg, var(--cyan-500), var(--cyan-200));
+    --gradient-accent:  linear-gradient(135deg, var(--orange-500), var(--orange-200));
+  
+    /* Glows (subtle) */
+    --glow-primary:  0 0 0 3px color-mix(in srgb, var(--color-primary) 40%, transparent);
+    --glow-accent:   0 0 0 3px color-mix(in srgb, var(--color-accent) 35%, transparent);
+  
+    /* Shadows */
+    --shadow-soft:   0 8px 24px rgba(28,30,33,0.08);
+    --shadow-raise:  0 12px 32px rgba(28,30,33,0.12);
+  }
+  
+  /* --- Theme: Dark --- */
+  .theme-dark,
+  [data-theme="dark"] {
+    color-scheme: dark;
+  
+    --color-bg:        var(--grey-900);
+    --color-surface:   var(--grey-800);
+    --color-elevated:  #2A2E34;
+    --color-border:    color-mix(in srgb, var(--grey-700) 70%, transparent);
+    --color-text:      var(--grey-50);
+    --color-muted:     var(--grey-400);
+  
+    --color-primary:   var(--cyan-400);
+    --color-accent:    var(--orange-400);
+  
+    --color-success:   #36D068;
+    --color-warning:   #FFA242;
+    --color-danger:    #FF5C5C;
+    --color-info:      var(--cyan-400);
+  
+    --gradient-primary: linear-gradient(135deg, var(--cyan-400), var(--cyan-200));
+    --gradient-accent:  linear-gradient(135deg, var(--orange-400), var(--orange-200));
+  
+    --glow-primary:  0 0 0 3px color-mix(in srgb, var(--color-primary) 45%, transparent);
+    --glow-accent:   0 0 0 3px color-mix(in srgb, var(--color-accent) 40%, transparent);
+  
+    --shadow-soft:   0 10px 28px rgba(0,0,0,0.45);
+    --shadow-raise:  0 16px 40px rgba(0,0,0,0.55);
+  }
+  
+  /* --- Respect system preference if no explicit theme wrapper --- */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]):not(.theme-light) {
+      @extend .theme-dark;
+    }
+  }
+  
+  /* --- Utilities & Mixins --- */
+  @mixin focus-ring($var: --color-primary) {
+    outline: none;
+    box-shadow: var(--glow-primary);
+  }
+  
+  @mixin subtle-hover-raise {
+    transition: transform var(--dur-base) var(--ease), box-shadow var(--dur-base) var(--ease);
+    &:hover { transform: translateY(-1px); box-shadow: var(--shadow-raise); }
+  }
+  
+  @mixin button-base {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    padding: 0.625rem 0.9rem;
+    border: 1px solid var(--color-border);
+    font-weight: 600;
+    transition: background var(--dur-base) var(--ease), color var(--dur-base) var(--ease), box-shadow var(--dur-base) var(--ease);
+  }
+  
+  .btn-primary {
+    @include button-base;
+    background: var(--color-primary);
+    color: #001316; /* readable on cyan */
+    border-color: color-mix(in srgb, var(--color-primary) 40%, transparent);
+    &:hover { filter: brightness(0.97); box-shadow: var(--glow-primary); }
+    &:focus-visible { @include focus-ring(); }
+  }
+  
+  .btn-accent {
+    @include button-base;
+    background: var(--color-accent);
+    color: #2E1600; /* readable on orange */
+    border-color: color-mix(in srgb, var(--color-accent) 40%, transparent);
+    &:hover { filter: brightness(0.98); box-shadow: var(--glow-accent); }
+    &:focus-visible { @include focus-ring(--color-accent); }
+  }
+  
+  .card {
+    background: var(--color-surface);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    box-shadow: var(--shadow-soft);
+    @include subtle-hover-raise;
+  }
+  
+  /* Text tokens */
+  .text-muted { color: var(--color-muted); }
+  .text-primary { color: var(--color-primary); }
+  .text-accent { color: var(--color-accent); }
+  
+  /* Example gradient utility */
+  .bg-gradient-primary { background: var(--gradient-primary); }
+  .bg-gradient-accent { background: var(--gradient-accent); }

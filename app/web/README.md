@@ -1,16 +1,21 @@
-# OTO Web App
+# OtO: one-to-one data tool
 
-Interactive web application for converting between YAML, JSON, and XML formats, powered by WebAssembly.
+Interactive web application for converting between `YAML`, `JSON`, and `XML` formats, powered by WebAssembly.
 
 ## Features
 
 - 🔄 Convert between JSON, YAML, and XML
-- 💬 Preserve comments during conversion
-- 🎨 Beautiful, modern UI with Preact
+- 🟰 Aims for Transitive Conversion
+  - `JSON -> YAML -> XML -> JSON` closely match original file
+  - 💬 Preserve comments during conversion
+- 🎨 Range of applications
+  - oto cli
+  - oto rust lib
+  - oto npm package
+    - nodejs
+    - [web](https://cams.nz/app/oto) (via wasm)
 - ⚡ Fast conversion powered by Rust/WASM
-- 📱 Responsive design for mobile and desktop
 - ⚠️ Display warnings for unsupported features
-- 📋 Copy output to clipboard
 
 ## Development
 
@@ -23,6 +28,7 @@ Interactive web application for converting between YAML, JSON, and XML formats, 
 ### Vite WASM Plugins
 
 This web app uses official Vite plugins for WASM support:
+
 - `vite-plugin-wasm` - Handles WASM module loading
 - `vite-plugin-top-level-await` - Enables async WASM initialization
 
@@ -53,6 +59,7 @@ task link     # Build WASM + link packages
 ```
 
 The WASM build will generate:
+
 - `app/npm/dist/bundler/` - For bundlers (Webpack, Vite, Parcel)
 - `app/npm/dist/web/` - For direct browser use
 - `app/npm/dist/node/` - For Node.js
@@ -170,6 +177,7 @@ When making changes to the Rust code:
 ### Debugging
 
 Open browser DevTools Console to see:
+
 - WASM module initialization
 - Conversion errors
 - Performance metrics
@@ -201,4 +209,3 @@ All modern browsers with WebAssembly support.
 ## License
 
 MIT OR Apache-2.0
-

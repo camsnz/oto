@@ -95,8 +95,10 @@ export function App() {
   const [wasmLoaded, setWasmLoaded] = useState(false);
   const [version, setVersion] = useState('');
 
-  // Track previous toFormat for auto-convert detection
+  // Track previous values for auto-convert detection
   const prevToFormatRef = useRef<Format>(toFormat);
+  const prevMinifyRef = useRef<boolean>(minify);
+  const prevPreserveCommentsRef = useRef<boolean>(preserveComments);
 
   // Get current format state
   const currentState = formatStates[activeFormat];
@@ -177,7 +179,22 @@ export function App() {
     if (formatChanged && wasmLoaded && currentState.input.trim() && inputHasChanged) {
       handleConvert();
     }
-  }, [toFormat, wasmLoaded, currentState.input, currentState.lastConverted, handleConvert, toFormat]);
+  }, [toFormat, wasmLoaded, currentState.input, currentState.lastConverted, handleConvert]);
+
+  // Re-convert when minify or preserveComments changes (if we already have output)
+  useEffect(() => {
+    const minifyChanged = prevMinifyRef.current !== minify;
+    const preserveCommentsChanged = prevPreserveCommentsRef.current !== preserveComments;
+    
+    prevMinifyRef.current = minify;
+    prevPreserveCommentsRef.current = preserveComments;
+    
+    const hasOutput = currentOutput.trim().length > 0;
+    
+    if ((minifyChanged || preserveCommentsChanged) && hasOutput && wasmLoaded) {
+      handleConvert();
+    }
+  }, [minify, preserveComments, currentOutput, wasmLoaded, handleConvert]);
 
   // Keyboard shortcut handler
   useEffect(() => {
