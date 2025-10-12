@@ -16,6 +16,12 @@ interface ConversionResult {
   warnings: string[];
 }
 
+interface FormatState {
+  input: string;
+  lastConverted: string;
+  output: string;
+}
+
 const examples: Record<Format, string> = {
   json: `{
   "name": "Alice",
@@ -52,25 +58,30 @@ address:
 };
 
 export function App() {
-  const [fromFormat, setFromFormat] = useState<Format>('json');
+  // Separate state for each input format
+  const [formatStates, setFormatStates] = useState<Record<Format, FormatState>>({
+    json: { input: examples.json, lastConverted: '', output: '' },
+    yaml: { input: examples.yaml, lastConverted: '', output: '' },
+    xml: { input: examples.xml, lastConverted: '', output: '' }
+  });
+
+  const [activeFormat, setActiveFormat] = useState<Format>('json');
   const [toFormat, setToFormat] = useState<Format>('yaml');
-  const [input, setInput] = useState(examples.json);
-  const [lastConvertedInput, setLastConvertedInput] = useState(examples.json);
-  const [output, setOutput] = useState('');
   const [warnings, setWarnings] = useState<string[]>([]);
   const [error, setError] = useState('');
   const [minify, setMinify] = useState(false);
   const [preserveComments, setPreserveComments] = useState(true);
   const [wasmLoaded, setWasmLoaded] = useState(false);
   const [version, setVersion] = useState('');
-  const [hasChanges, setHasChanges] = useState(false);
   
-  const inputRef = useRef<HTMLTextAreaElement>(null);
   const outputRef = useRef<HTMLPreElement>(null);
+
+  // Get current format state
+  const currentState = formatStates[activeFormat];
+  const hasChanges = currentState.input !== currentState.lastConverted;
 
   // Detect OS for keyboard shortcut
   const isMac = typeof navigator !== 'undefined' && navigator.platform.toUpperCase().indexOf('MAC') >= 0;
-  const shortcutKey = isMac ? '⌘' : 'Ctrl';
   const shortcutText = isMac ? '⌘+Enter' : 'Ctrl+Enter';
 
   // Initialize WASM module
@@ -90,10 +101,12 @@ export function App() {
     initWasm();
   }, []);
 
-  // Track input changes
+  // Auto-convert when output format changes
   useEffect(() => {
-    setHasChanges(input !== lastConvertedInput);
-  }, [input, lastConvertedInput]);
+    if (wasmLoaded && currentState.lastConverted) {
+      handleConvert();
+    }
+  }, [toFormat]);
 
   // Keyboard shortcut handler
   useEffect(() => {
@@ -106,14 +119,14 @@ export function App() {
 
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [input, fromFormat, toFormat, minify, preserveComments, wasmLoaded]);
+  }, [activeFormat, toFormat, minify, preserveComments, wasmLoaded, formatStates]);
 
   // Syntax highlight output
   useEffect(() => {
-    if (output && outputRef.current) {
+    if (currentState.output && outputRef.current) {
       Prism.highlightElement(outputRef.current);
     }
-  }, [output, toFormat]);
+  }, [currentState.output, toFormat]);
 
   const handleConvert = () => {
     if (!wasmLoaded || !wasmModule) {
@@ -126,45 +139,52 @@ export function App() {
       setWarnings([]);
 
       const result: ConversionResult = wasmModule.oto_convert(
-        input,
-        fromFormat,
+        currentState.input,
+        activeFormat,
         toFormat,
         minify,
         !preserveComments
       );
 
-      setOutput(result.output);
-      setLastConvertedInput(input);
+      // Update the current format's state
+      setFormatStates(prev => ({
+        ...prev,
+        [activeFormat]: {
+          ...prev[activeFormat],
+          lastConverted: currentState.input,
+          output: result.output
+        }
+      }));
       
       if (result.warnings && result.warnings.length > 0) {
         setWarnings(result.warnings);
       }
     } catch (err: any) {
       setError(err.toString());
-      setOutput('');
     }
   };
 
-  const loadExample = () => {
-    const exampleText = examples[fromFormat];
-    setInput(exampleText);
-    setError('');
-  };
-
-  const clearInput = () => {
-    setInput('');
-    setOutput('');
-    setWarnings([]);
-    setError('');
+  const updateInput = (value: string) => {
+    setFormatStates(prev => ({
+      ...prev,
+      [activeFormat]: {
+        ...prev[activeFormat],
+        input: value
+      }
+    }));
   };
 
   const copyOutput = () => {
-    navigator.clipboard.writeText(output);
+    navigator.clipboard.writeText(currentState.output);
   };
 
   const getFormatLanguage = (format: Format): string => {
     if (format === 'xml') return 'markup';
     return format;
+  };
+
+  const getFormatLabel = (format: Format): string => {
+    return format.toUpperCase();
   };
 
   return (
@@ -200,45 +220,36 @@ export function App() {
           <div className="editor-header">
             <div className="format-buttons">
               <button
-                className={fromFormat === 'json' ? 'active' : ''}
-                onClick={() => setFromFormat('json')}
+                className={activeFormat === 'json' ? 'active' : ''}
+                onClick={() => setActiveFormat('json')}
               >
                 JSON
               </button>
               <button
-                className={fromFormat === 'yaml' ? 'active' : ''}
-                onClick={() => setFromFormat('yaml')}
+                className={activeFormat === 'yaml' ? 'active' : ''}
+                onClick={() => setActiveFormat('yaml')}
               >
                 YAML
               </button>
               <button
-                className={fromFormat === 'xml' ? 'active' : ''}
-                onClick={() => setFromFormat('xml')}
+                className={activeFormat === 'xml' ? 'active' : ''}
+                onClick={() => setActiveFormat('xml')}
               >
                 XML
-              </button>
-            </div>
-            <div className="header-actions">
-              <button onClick={loadExample} className="btn-secondary" title="Load example">
-                📄 Example
-              </button>
-              <button onClick={clearInput} className="btn-danger" title="Clear input">
-                🗑️ Clear
               </button>
             </div>
           </div>
 
           <div className="editor-body">
             <div className="line-numbers">
-              {input.split('\n').map((_, i) => (
+              {currentState.input.split('\n').map((_, i) => (
                 <div key={i} className="line-number">{i + 1}</div>
               ))}
             </div>
             <textarea
-              ref={inputRef}
-              value={input}
-              onInput={(e) => setInput((e.target as HTMLTextAreaElement).value)}
-              placeholder={`Enter your ${fromFormat.toUpperCase()} here...`}
+              value={currentState.input}
+              onInput={(e) => updateInput((e.target as HTMLTextAreaElement).value)}
+              placeholder={`Enter your ${getFormatLabel(activeFormat)} here...`}
               spellcheck={false}
               className="editor-input"
             />
@@ -281,27 +292,30 @@ export function App() {
         {/* Output Display */}
         <div className="editor-panel output-panel">
           <div className="editor-header">
-            <div className="format-buttons">
-              <button
-                className={toFormat === 'json' ? 'active' : ''}
-                onClick={() => setToFormat('json')}
-              >
-                JSON
-              </button>
-              <button
-                className={toFormat === 'yaml' ? 'active' : ''}
-                onClick={() => setToFormat('yaml')}
-              >
-                YAML
-              </button>
-              <button
-                className={toFormat === 'xml' ? 'active' : ''}
-                onClick={() => setToFormat('xml')}
-              >
-                XML
-              </button>
+            <div className="header-content">
+              <div className="from-label">From {getFormatLabel(activeFormat)}</div>
+              <div className="format-buttons">
+                <button
+                  className={toFormat === 'json' ? 'active' : ''}
+                  onClick={() => setToFormat('json')}
+                >
+                  JSON
+                </button>
+                <button
+                  className={toFormat === 'yaml' ? 'active' : ''}
+                  onClick={() => setToFormat('yaml')}
+                >
+                  YAML
+                </button>
+                <button
+                  className={toFormat === 'xml' ? 'active' : ''}
+                  onClick={() => setToFormat('xml')}
+                >
+                  XML
+                </button>
+              </div>
             </div>
-            {output && (
+            {currentState.output && (
               <button onClick={copyOutput} className="btn-copy" title="Copy to clipboard">
                 📋 Copy
               </button>
@@ -309,15 +323,15 @@ export function App() {
           </div>
 
           <div className="editor-body output-body">
-            {output ? (
+            {currentState.output ? (
               <pre className="output-content">
                 <code ref={outputRef} className={`language-${getFormatLanguage(toFormat)}`}>
-                  {output}
+                  {currentState.output}
                 </code>
               </pre>
             ) : (
               <div className="output-placeholder">
-                Converted output will appear here...
+                Click Convert or press {shortcutText} to see output...
               </div>
             )}
           </div>
