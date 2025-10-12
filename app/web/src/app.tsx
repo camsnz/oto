@@ -1,8 +1,10 @@
 import { useState, useEffect, useCallback, useRef } from 'preact/hooks';
 import './app.css';
-import { Editor } from './components/Editor';
 import type { Format } from './components/Editor';
-import { FormatButtonGroup } from './components/FormatButtonGroup';
+import { AppHeader } from './components/AppHeader';
+import { AppFooter } from './components/AppFooter';
+import { MessageDisplay } from './components/MessageDisplay';
+import { EditorPanel } from './components/EditorPanel';
 
 // WASM module will be initialized on component mount
 let wasmModule: any = null;
@@ -227,121 +229,46 @@ export function App() {
     // Copy notification could be added here
   };
 
-  const getFormatLabel = (format: Format): string => {
-    return format.toUpperCase();
-  };
-
   return (
     <div className="app">
-      <header className="main-header">
-        <h1>🔄 OTO Converter</h1>
-        <p className="subtitle">
-          Convert between YAML, JSON, and XML
-          {version && <span className="version"> v{version}</span>}
-        </p>
-      </header>
+      <AppHeader version={version} />
 
-      {error && (
-        <div className="message error">
-          <strong>❌ Error:</strong> {error}
-        </div>
-      )}
-
-      {warnings.length > 0 && (
-        <div className="message warning">
-          <strong>⚠️ Warnings:</strong>
-          <ul>
-            {warnings.map((warning, i) => (
-              <li key={i}>{warning}</li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <MessageDisplay type="error" message={error} />
+      <MessageDisplay type="warning" items={warnings} />
 
       <div className="editors">
-        {/* Input Panel */}
-        <div className="editor-panel input-panel">
-          <div className="editor-header">
-            <div className="header-content">
-              <div className="header-label">Input</div>
-              <FormatButtonGroup
-                selectedFormat={activeFormat}
-                onFormatChange={setActiveFormat}
-              />
-            </div>
-          </div>
+        <EditorPanel
+          mode="input"
+          format={activeFormat}
+          value={currentState.input}
+          onFormatChange={setActiveFormat}
+          onChange={updateInput}
+          onCopy={handleInputCopy}
+          convertButton={{
+            wasmLoaded,
+            hasChanges,
+            shortcutText,
+            onClick: handleConvert
+          }}
+        />
 
-          <Editor
-            mode="input"
-            format={activeFormat}
-            value={currentState.input}
-            onChange={updateInput}
-            onCopy={handleInputCopy}
-          />
-
-          {/* Floating Convert Button on Input Panel */}
-          <button 
-            onClick={handleConvert} 
-            disabled={!wasmLoaded}
-            className={`btn-convert-floating ${hasChanges ? 'has-changes' : ''}`}
-            title={`Convert (${shortcutText})`}
-          >
-            {hasChanges && <span className="change-indicator">●</span>}
-            {wasmLoaded ? 'Convert' : 'Loading...'}
-            <span className="shortcut">{shortcutText}</span>
-          </button>
-        </div>
-
-        {/* Output Panel */}
-        <div className="editor-panel output-panel">
-          <div className="editor-header">
-            <div className="header-content">
-              <div className="header-label">From {getFormatLabel(activeFormat)}</div>
-              <FormatButtonGroup
-                selectedFormat={toFormat}
-                onFormatChange={setToFormat}
-              />
-            </div>
-            <div className="conversion-options">
-              <label className="checkbox">
-                <input
-                  type="checkbox"
-                  checked={minify}
-                  onChange={(e) => setMinify((e.target as HTMLInputElement).checked)}
-                />
-                <span>Minify</span>
-              </label>
-              <label className="checkbox">
-                <input
-                  type="checkbox"
-                  checked={preserveComments}
-                  onChange={(e) => setPreserveComments((e.target as HTMLInputElement).checked)}
-                />
-                <span>Preserve Comments</span>
-              </label>
-            </div>
-          </div>
-
-          <Editor
-            mode="output"
-            format={toFormat}
-            value={currentOutput}
-            onCopy={handleOutputCopy}
-          />
-        </div>
+        <EditorPanel
+          mode="output"
+          format={toFormat}
+          value={currentOutput}
+          onFormatChange={setToFormat}
+          onCopy={handleOutputCopy}
+          fromFormat={activeFormat}
+          conversionOptions={{
+            minify,
+            preserveComments,
+            onMinifyChange: setMinify,
+            onPreserveCommentsChange: setPreserveComments
+          }}
+        />
       </div>
 
-      <footer className="main-footer">
-        <p>
-          <a href="https://github.com/camsnz/oto" target="_blank" rel="noopener noreferrer">
-            GitHub
-          </a>
-          {' • '}
-          <a href="https://github.com/camsnz/oto/blob/main/doc/WASM.md" target="_blank" rel="noopener noreferrer">
-            Documentation
-          </a>
-        </p>
-      </footer>
+      <AppFooter />
     </div>
   );
 }
