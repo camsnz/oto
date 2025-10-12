@@ -5,6 +5,8 @@ import { AppHeader } from './components/AppHeader';
 import { AppFooter } from './components/AppFooter';
 import { MessageDisplay } from './components/MessageDisplay';
 import { EditorPanel } from './components/EditorPanel';
+import { Divider } from './components/Divider';
+import { UsageExamples } from './components/UsageExamples';
 
 // WASM module will be initialized on component mount
 let wasmModule: any = null;
@@ -71,20 +73,20 @@ address:
 export function App() {
   // Separate state for each input format
   const [formatStates, setFormatStates] = useState<Record<Format, FormatState>>({
-    json: { 
-      input: examples.json, 
-      lastConverted: { json: '', yaml: '', xml: '' }, 
-      outputs: { json: '', yaml: '', xml: '' } 
+    json: {
+      input: examples.json,
+      lastConverted: { json: '', yaml: '', xml: '' },
+      outputs: { json: '', yaml: '', xml: '' }
     },
-    yaml: { 
-      input: examples.yaml, 
-      lastConverted: { json: '', yaml: '', xml: '' }, 
-      outputs: { json: '', yaml: '', xml: '' } 
+    yaml: {
+      input: examples.yaml,
+      lastConverted: { json: '', yaml: '', xml: '' },
+      outputs: { json: '', yaml: '', xml: '' }
     },
-    xml: { 
-      input: examples.xml, 
-      lastConverted: { json: '', yaml: '', xml: '' }, 
-      outputs: { json: '', yaml: '', xml: '' } 
+    xml: {
+      input: examples.xml,
+      lastConverted: { json: '', yaml: '', xml: '' },
+      outputs: { json: '', yaml: '', xml: '' }
     }
   });
 
@@ -175,9 +177,9 @@ export function App() {
   useEffect(() => {
     const formatChanged = prevToFormatRef.current !== toFormat;
     prevToFormatRef.current = toFormat;
-    
+
     const inputHasChanged = currentState.input !== currentState.lastConverted[toFormat];
-    
+
     if (formatChanged && wasmLoaded && currentState.input.trim() && inputHasChanged) {
       handleConvert();
     }
@@ -187,12 +189,12 @@ export function App() {
   useEffect(() => {
     const minifyChanged = prevMinifyRef.current !== minify;
     const preserveCommentsChanged = prevPreserveCommentsRef.current !== preserveComments;
-    
+
     prevMinifyRef.current = minify;
     prevPreserveCommentsRef.current = preserveComments;
-    
+
     const hasOutput = currentOutput.trim().length > 0;
-    
+
     if ((minifyChanged || preserveCommentsChanged) && hasOutput && wasmLoaded) {
       handleConvert();
     }
@@ -232,6 +234,10 @@ export function App() {
   return (
     <div className="app">
       <AppHeader version={version} />
+
+      <Divider />
+      <UsageExamples />
+      <Divider />
 
       <MessageDisplay type="error" message={error} />
       <MessageDisplay type="warning" items={warnings} />

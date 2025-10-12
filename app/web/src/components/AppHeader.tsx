@@ -5,11 +5,8 @@ interface AppHeaderProps {
 export function AppHeader({ version }: AppHeaderProps) {
   return (
     <header className="main-header">
-      <h1>🔄 OTO Converter</h1>
-      <p className="subtitle">
-        Convert between YAML, JSON, and XML
-        {version && <span className="version"> v{version}</span>}
-      </p>
+      <h1>OTO Converter {version && <span className="version"> v{version}</span>}</h1>
+      <h4>one-to-one conversion between <code>json</code>, <code>yaml</code>, <code>xml</code></h4>
     </header>
   );
 }

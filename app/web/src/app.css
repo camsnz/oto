@@ -252,40 +252,56 @@
   overflow: hidden;
 }
 
-/* Line Numbers */
-.line-numbers {
-  padding: 1.25rem 0.5rem;
-  background: #f0f0f0;
-  border-right: 1px solid #ddd;
-  text-align: right;
-  user-select: none;
-  min-width: 50px;
-  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', 'Consolas', 'courier new', monospace;
-  font-size: 0.9rem;
-  line-height: 1.5;
-  color: #999;
-  overflow: hidden;
+/* Input Editor with Syntax Highlighting */
+.input-editor .editor-body {
+  position: relative;
 }
 
-.line-number {
-  padding: 0 0.5rem;
-}
-
-/* Input Textarea */
 .editor-input {
-  flex: 1;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
   padding: 1.25rem;
   border: none;
   font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', 'Consolas', 'courier new', monospace;
   font-size: 0.95rem;
   line-height: 1.5;
   resize: none;
-  background: #fafafa;
+  background: transparent;
   outline: none;
+  color: transparent;
+  caret-color: #1C1E21;
+  z-index: 2;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-wrap: break-word;
 }
 
 .editor-input:focus {
-  background: white;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.editor-highlight {
+  flex: 1;
+  margin: 0;
+  padding: 1.25rem;
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', 'Consolas', 'courier new', monospace;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  overflow: auto;
+  pointer-events: none;
+  z-index: 1;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  background: #fafafa;
+}
+
+.editor-highlight code {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
 }
 
 /* Output Body */
@@ -306,12 +322,14 @@
   padding: 1.25rem;
   overflow: auto;
   cursor: default;
+  background: transparent;
 }
 
 .output-content code {
   font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', 'Consolas', 'courier new', monospace;
   font-size: 0.95rem;
   line-height: 1.5;
+  background: transparent;
 }
 
 .output-placeholder {
@@ -358,6 +376,49 @@
   width: 16px;
   height: 16px;
   cursor: pointer;
+}
+
+.divider {
+  height: 1px;
+  background-color: #e0e0e0;
+  margin: 1rem 0;
+}
+
+/* Usage Examples */
+.usage-examples {
+  padding: 1rem 0;
+  display: flex;
+  justify-content: center;
+}
+
+.examples-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  text-align: left;
+}
+
+.example-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.example-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #7c8692;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  min-width: 80px;
+  text-align: right;
+}
+
+.example-code {
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', 'Consolas', 'courier new', monospace;
+  font-size: 0.85rem;
+  color: #3a3e45;
+  line-height: 1.4;
 }
 
 /* Main Footer */

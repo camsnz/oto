@@ -1,5 +1,9 @@
 import { useRef, useEffect } from 'preact/hooks';
 import Prism from 'prismjs';
+import 'prismjs/themes/prism-tomorrow.css';
+import 'prismjs/components/prism-json';
+import 'prismjs/components/prism-yaml';
+import 'prismjs/components/prism-markup';
 
 export type Format = 'json' | 'yaml' | 'xml';
 
@@ -14,14 +18,15 @@ interface EditorProps {
 
 export function Editor({ mode, format, value, onChange, onCopy, placeholder }: EditorProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const codeRef = useRef<HTMLElement>(null);
+  const highlightRef = useRef<HTMLElement>(null);
 
-  // Syntax highlight for output mode
+  // Syntax highlight for both input and output modes
   useEffect(() => {
-    if (mode === 'output' && value && codeRef.current) {
-      Prism.highlightElement(codeRef.current);
+    if (value && highlightRef.current) {
+      highlightRef.current.textContent = value;
+      Prism.highlightElement(highlightRef.current);
     }
-  }, [value, format, mode]);
+  }, [value, format]);
 
   const getFormatLanguage = (fmt: Format): string => {
     if (fmt === 'xml') return 'markup';
@@ -47,14 +52,9 @@ export function Editor({ mode, format, value, onChange, onCopy, placeholder }: E
         </button>
       )}
       
-      <div className="editor-body">
+      <div className={`editor-body ${mode === 'output' ? 'output-body' : ''}`}>
         {mode === 'input' && (
           <>
-            <div className="line-numbers">
-              {value.split('\n').map((_, i) => (
-                <div key={i} className="line-number">{i + 1}</div>
-              ))}
-            </div>
             <textarea
               ref={textareaRef}
               value={value}
@@ -63,6 +63,12 @@ export function Editor({ mode, format, value, onChange, onCopy, placeholder }: E
               spellcheck={false}
               className="editor-input"
             />
+            <pre className="editor-highlight" aria-hidden="true">
+              <code 
+                ref={highlightRef}
+                className={`language-${getFormatLanguage(format)}`}
+              />
+            </pre>
           </>
         )}
         
@@ -71,11 +77,9 @@ export function Editor({ mode, format, value, onChange, onCopy, placeholder }: E
             {value ? (
               <pre className="output-content">
                 <code 
-                  ref={codeRef} 
+                  ref={highlightRef}
                   className={`language-${getFormatLanguage(format)}`}
-                >
-                  {value}
-                </code>
+                />
               </pre>
             ) : (
               <div className="output-placeholder">
