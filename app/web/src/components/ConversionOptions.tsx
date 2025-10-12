@@ -21,13 +21,14 @@ export function ConversionOptions({
         />
         <span>Minify</span>
       </label>
-      <label className="checkbox">
+      <label className={`checkbox ${minify ? 'disabled' : ''}`} title={minify ? 'Comments cannot be preserved with minified output' : ''}>
         <input
           type="checkbox"
           checked={preserveComments}
           onChange={(e) => onPreserveCommentsChange((e.target as HTMLInputElement).checked)}
+          disabled={minify}
         />
-        <span>Preserve Comments</span>
+        <span>Preserve Comments {minify && <span className="hint">(unavailable)</span>}</span>
       </label>
     </div>
   );

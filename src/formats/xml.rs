@@ -23,7 +23,11 @@ pub fn serialize(value: &Value, pretty: bool) -> crate::error::Result<String> {
 }
 
 /// Serialize a JSON value to XML with type attributes
-pub fn serialize_to_xml(value: &Value, root_name: Option<&str>, pretty: bool) -> anyhow::Result<String> {
+pub fn serialize_to_xml(
+    value: &Value,
+    root_name: Option<&str>,
+    pretty: bool,
+) -> anyhow::Result<String> {
     let nl = if pretty { "\n" } else { "" };
     let mut output = format!("<?xml version=\"1.0\" encoding=\"UTF-8\"?>{}", nl);
 
@@ -48,21 +52,32 @@ pub fn serialize_to_xml(value: &Value, root_name: Option<&str>, pretty: bool) ->
 }
 
 /// Serialize a single XML element with proper type attributes
-fn serialize_element(name: &str, value: &Value, indent: usize, pretty: bool) -> anyhow::Result<String> {
-    let indent_str = if pretty { "  ".repeat(indent) } else { String::new() };
+fn serialize_element(
+    name: &str,
+    value: &Value,
+    indent: usize,
+    pretty: bool,
+) -> anyhow::Result<String> {
+    let indent_str = if pretty {
+        "  ".repeat(indent)
+    } else {
+        String::new()
+    };
     let nl = if pretty { "\n" } else { "" };
 
     match value {
         Value::Null => {
             // Null needs type (else "null" is a string)
             Ok(format!(
-                "{}<{} type=\"null\">null</{}>{}", indent_str, name, name, nl
+                "{}<{} type=\"null\">null</{}>{}",
+                indent_str, name, name, nl
             ))
         }
         Value::Bool(b) => {
             // Bool needs type (else "true"/"false" are strings)
             Ok(format!(
-                "{}<{} type=\"bool\">{}</{}>{}", indent_str, name, b, name, nl
+                "{}<{} type=\"bool\">{}</{}>{}",
+                indent_str, name, b, name, nl
             ))
         }
         Value::Number(n) => {
@@ -75,11 +90,15 @@ fn serialize_element(name: &str, value: &Value, indent: usize, pretty: bool) -> 
             let looks_like_number = s.parse::<f64>().is_ok();
             if looks_like_number {
                 Ok(format!(
-                    "{}<{} t=\"s\">{}</{}>{}", indent_str, name, escaped, name, nl
+                    "{}<{} t=\"s\">{}</{}>{}",
+                    indent_str, name, escaped, name, nl
                 ))
             } else {
                 // Normal strings auto-detect
-                Ok(format!("{}<{}>{}</{}>{}", indent_str, name, escaped, name, nl))
+                Ok(format!(
+                    "{}<{}>{}</{}>{}",
+                    indent_str, name, escaped, name, nl
+                ))
             }
         }
         Value::Array(arr) => serialize_array(name, arr, indent, pretty),
@@ -87,54 +106,69 @@ fn serialize_element(name: &str, value: &Value, indent: usize, pretty: bool) -> 
     }
 }
 
-/// Serialize an array with proper list attributes (oto-xml-list format)
-fn serialize_array(name: &str, arr: &[Value], indent: usize, pretty: bool) -> anyhow::Result<String> {
-    let indent_str = if pretty { "  ".repeat(indent) } else { String::new() };
-    let child_indent_str = if pretty { "  ".repeat(indent + 1) } else { String::new() };
+/// Serialize an array using standard XML repeated elements
+/// e.g., ["a", "b", "c"] becomes <name>a</name><name>b</name><name>c</name>
+fn serialize_array(
+    name: &str,
+    arr: &[Value],
+    indent: usize,
+    pretty: bool,
+) -> anyhow::Result<String> {
+    let indent_str = if pretty {
+        "  ".repeat(indent)
+    } else {
+        String::new()
+    };
     let nl = if pretty { "\n" } else { "" };
 
     if arr.is_empty() {
-        return Ok(format!("{}<{} type=\"list\"/>{}", indent_str, name, nl));
+        // Empty array - use self-closing tag
+        return Ok(format!("{}<{}/>{}", indent_str, name, nl));
     }
 
-    // All arrays use type="list" consistently
-    let mut output = format!("{}<{} type=\"list\">{}", indent_str, name, nl);
+    // Standard XML: repeat the element for each item
+    let mut output = String::new();
 
     for item in arr {
         match item {
             Value::Null => {
-                // Use <u> for undefined/null
-                output.push_str(&format!("{}<u>null</u>{}", child_indent_str, nl));
+                // Null values: empty element with type="null" attribute
+                output.push_str(&format!("{}<{} type=\"null\"/>{}", indent_str, name, nl));
             }
             Value::Bool(b) => {
-                // Use <b> for boolean
-                output.push_str(&format!("{}<b>{}</b>{}", child_indent_str, b, nl));
+                // Boolean: element with type="bool" attribute
+                output.push_str(&format!(
+                    "{}<{} type=\"bool\">{}</{}>{}",
+                    indent_str, name, b, name, nl
+                ));
             }
             Value::Number(n) => {
-                // Use <n> for number
-                output.push_str(&format!("{}<n>{}</n>{}", child_indent_str, n, nl));
+                // Number: plain element (auto-detectable)
+                output.push_str(&format!("{}<{}>{}</{}>{}", indent_str, name, n, name, nl));
             }
             Value::String(s) => {
                 let escaped = escape_xml(s);
-                // Use <s> for string
-                output.push_str(&format!("{}<s>{}</s>{}", child_indent_str, escaped, nl));
+                // String: plain element
+                output.push_str(&format!(
+                    "{}<{}>{}</{}>{}",
+                    indent_str, name, escaped, name, nl
+                ));
             }
             Value::Array(inner_arr) => {
-                // Nested array - use <l> element with type="list"
-                output.push_str(&serialize_array("l", inner_arr, indent + 1, pretty)?);
+                // Nested array: repeat elements for nested array
+                output.push_str(&serialize_array(name, inner_arr, indent, pretty)?);
             }
             Value::Object(map) => {
-                // Object in array - use <o> element
-                output.push_str(&format!("{}<o>{}", child_indent_str, nl));
+                // Object: element with child elements
+                output.push_str(&format!("{}<{}>{}", indent_str, name, nl));
                 for (key, val) in map {
-                    output.push_str(&serialize_element(key, val, indent + 2, pretty)?);
+                    output.push_str(&serialize_element(key, val, indent + 1, pretty)?);
                 }
-                output.push_str(&format!("{}</o>{}", child_indent_str, nl));
+                output.push_str(&format!("{}</{}>{}", indent_str, name, nl));
             }
         }
     }
 
-    output.push_str(&format!("{}</{}>{}", indent_str, name, nl));
     Ok(output)
 }
 
@@ -145,7 +179,11 @@ fn serialize_object(
     indent: usize,
     pretty: bool,
 ) -> anyhow::Result<String> {
-    let indent_str = if pretty { "  ".repeat(indent) } else { String::new() };
+    let indent_str = if pretty {
+        "  ".repeat(indent)
+    } else {
+        String::new()
+    };
     let nl = if pretty { "\n" } else { "" };
 
     if map.is_empty() {
@@ -434,7 +472,7 @@ mod tests {
     #[test]
     fn test_serialize_simple_types() {
         let val = json!({"name": "Alice", "age": 30, "active": true});
-        let xml = serialize_to_xml(&val, None).unwrap();
+        let xml = serialize_to_xml(&val, None, true).unwrap();
 
         assert!(xml.contains("<?xml version=\"1.0\""));
         assert!(xml.contains("<name>Alice</name>")); // String auto-detects
@@ -445,25 +483,23 @@ mod tests {
     #[test]
     fn test_serialize_homogeneous_array() {
         let val = json!({"numbers": [1, 2, 3]});
-        let xml = serialize_to_xml(&val, None).unwrap();
+        let xml = serialize_to_xml(&val, None, true).unwrap();
 
-        // All arrays use type="list", numbers use <n> elements
-        assert!(xml.contains("<numbers type=\"list\">"));
-        assert!(xml.contains("<n>1</n>"));
-        assert!(xml.contains("<n>2</n>"));
-        assert!(xml.contains("<n>3</n>"));
+        // Standard XML: repeated elements
+        assert!(xml.contains("<numbers>1</numbers>"));
+        assert!(xml.contains("<numbers>2</numbers>"));
+        assert!(xml.contains("<numbers>3</numbers>"));
     }
 
     #[test]
     fn test_serialize_mixed_array() {
         let val = json!({"mixed": [1, "two", true, null]});
-        let xml = serialize_to_xml(&val, None).unwrap();
+        let xml = serialize_to_xml(&val, None, true).unwrap();
 
-        // Mixed arrays: type="list" with typed elements <n>, <s>, <b>, <u>
-        assert!(xml.contains("<mixed type=\"list\">"));
-        assert!(xml.contains("<n>1</n>")); // Number uses <n>
-        assert!(xml.contains("<s>two</s>")); // String uses <s>
-        assert!(xml.contains("<b>true</b>")); // Bool uses <b>
-        assert!(xml.contains("<u>null</u>")); // Null uses <u>
+        // Standard XML: repeated elements with type attributes where needed
+        assert!(xml.contains("<mixed>1</mixed>")); // Number (auto-detect)
+        assert!(xml.contains("<mixed>two</mixed>")); // String (auto-detect)
+        assert!(xml.contains("<mixed type=\"bool\">true</mixed>")); // Bool needs type
+        assert!(xml.contains("<mixed type=\"null\"/>")); // Null needs type
     }
 }

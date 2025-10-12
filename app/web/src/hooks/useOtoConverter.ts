@@ -145,12 +145,15 @@ export function useOtoConverter() {
     if (!state.wasmModule) return null;
 
     try {
+      // Disable comments when minify is enabled (known limitation)
+      const effectivePreserveComments = minify ? false : preserveComments;
+      
       const result = state.wasmModule.oto_convert(
         inputContent,
         fromFormat,
         toFormat,
         minify,
-        preserveComments  // Fixed: was !preserveComments
+        effectivePreserveComments
       );
       return result;
     } catch (err: any) {
