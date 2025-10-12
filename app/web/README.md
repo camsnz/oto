@@ -23,28 +23,28 @@ Interactive web application for converting between YAML, JSON, and XML formats, 
 ### Setup
 
 ```bash
-# Install dependencies for npm package and web app
+# Option 1: Automated (Recommended)
+cd ../..  # Go to project root
+task setup  # Installs everything + builds WASM + links packages
+
+# Option 2: Manual
+# Install dependencies
 cd app/npm && npm install
 cd ../web && npm install
 
-# Or use Task
-task app:install
-```
+# Build WASM
+cd ../npm && npm run build
 
-### Build WASM Package
-
-Before running the web app, you need to build the WASM package:
-
-```bash
-# From project root
-cd app/npm
-npm run build
+# Link packages for local development
+cd app/npm && npm link
+cd ../web && npm link oto-wasm
 
 # Or use Task
-task npm:build
+task install  # Install dependencies
+task link     # Build WASM + link packages
 ```
 
-This will generate:
+The WASM build will generate:
 - `app/npm/dist/bundler/` - For bundlers (Webpack, Vite, Parcel)
 - `app/npm/dist/web/` - For direct browser use
 - `app/npm/dist/node/` - For Node.js

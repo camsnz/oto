@@ -1,0 +1,83 @@
+# Web App Tasks
+# https://taskfile.dev
+
+version: '3'
+
+tasks:
+  default:
+    desc: "List all web app tasks"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - "task --list"
+
+  install:
+    desc: "Install npm dependencies"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - "npm install"
+
+  build:
+    desc: "Build web app for production"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - "npm run build"
+
+  dev:
+    desc: "Start development server with hot reload"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - "npm run dev"
+
+  preview:
+    desc: "Preview production build locally"
+    dir: "{{.TASKFILE_DIR}}"
+    deps:
+      - build
+    cmds:
+      - "npm run preview"
+
+  test:
+    desc: "Run web app tests (placeholder - tests not yet implemented)"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - "echo 'Web app tests not yet implemented'"
+      - "echo 'TODO - Add Vitest or similar test framework'"
+
+  clean:
+    desc: "Clean build artifacts and dependencies"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - "rm -rf dist"
+      - "rm -rf node_modules"
+
+  lint:
+    desc: "Lint TypeScript files"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - "npx tsc --noEmit"
+
+  format:
+    desc: "Format code with Prettier"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - "npx prettier --write 'src/**/*.{ts,tsx,css}'"
+
+  format:check:
+    desc: "Check code formatting"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - "npx prettier --check 'src/**/*.{ts,tsx,css}'"
+
+  analyze:
+    desc: "Analyze bundle size"
+    dir: "{{.TASKFILE_DIR}}"
+    deps:
+      - build
+    cmds:
+      - "npx vite-bundle-visualizer"
+
+  serve:
+    desc: "Serve production build (alias for preview)"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - task: preview

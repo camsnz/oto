@@ -9,8 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "preact": "^10.27.2",
-    "oto-wasm": "link:../npm"
+    "preact": "^10.27.2"
   },
   "devDependencies": {
     "@preact/preset-vite": "^2.10.2",

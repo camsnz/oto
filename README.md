@@ -64,13 +64,28 @@ Visit `http://localhost:5173` to use the app. See [app/web/README.md](app/web/RE
 
 ## Quick Start
 
+OTO uses [go-task](https://taskfile.dev) for consistent build workflows. See [doc/TASKS.md](doc/TASKS.md) for complete task reference.
+
+### Setup
+
+```bash
+# First-time setup (installs Rust, tools, dependencies)
+task setup
+
+# Or just install dependencies
+task install
+```
+
 ### Build
 
 ```bash
-# Debug build
-cargo build
+# Build CLI (release mode, optimized)
+task build:release
 
-# Release build (optimized)
+# Build everything (CLI + WASM + Web App)
+task build:all
+
+# Or use cargo directly
 cargo build --release
 
 # Cross-compile for all platforms (requires 'cross')
@@ -79,31 +94,39 @@ cargo build --release
 
 Binary location: `target/release/oto` (or `target/debug/oto`)
 
-For detailed build instructions including cross-compilation, see [BUILD.md](doc/BUILD.md).
+For detailed build instructions including cross-compilation, see [doc/BUILD.md](doc/BUILD.md).
 
 ### Test
 
 ```bash
-# Run all tests
+# Run all Rust tests
+task test
+
+# Run all tests (Rust + Shell + Web)
+task test:all
+
+# Or use cargo directly
 cargo test
 
-# Acceptance tests only
-cargo test --test acceptance_tests
-
 # Shell-based acceptance tests
-./tests/run_acceptance_tests.sh
+task test:shell
+# Or: ./tests/run_acceptance_tests.sh
 ```
 
 ### Run
 
 ```bash
-# Basic conversion (note: 'convert' subcommand required in v2.0)
-echo '{"name": "Alice"}' | ./target/release/oto convert -f json -t yaml
+# Using task
+task run:release CLI_ARGS="convert -i input.json -o output.yaml"
 
-# File conversion
+# Using cargo
+cargo run --release -- convert -i input.json -o output.yaml
+
+# Or build and run directly
+task build:release
 ./target/release/oto convert -i input.json -o output.yaml
 
-# Install system-wide, then use directly
+# Install system-wide
 cargo install --path .
 oto convert -i config.yaml -o config.json
 

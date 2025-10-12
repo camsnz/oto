@@ -55,15 +55,19 @@ cd ../web && npm install
 # Build WASM package
 cd ../npm && npm run build
 
+# Link packages for local development
+npm link
+cd ../web && npm link oto-wasm
+
 # Start web app
-cd ../web && npm run dev
+npm run dev
 ```
 
 ### Option 3: Use Task (from project root)
 
 ```bash
-task app:install    # Install dependencies
-task npm:build      # Build WASM
+task install        # Install dependencies
+task link           # Build WASM + link packages
 task web:dev        # Start web app
 ```
 

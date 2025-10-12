@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'preact/hooks';
 import './app.css';
+// await import('oto-wasm')
 
 // WASM module will be initialized on component mount
 let wasmModule: any = null;
@@ -62,9 +63,8 @@ export function App() {
   useEffect(() => {
     async function initWasm() {
       try {
-        // Dynamically import the WASM module
-        const wasm = await import('oto-wasm/web');
-        await wasm.default(); // Initialize WASM
+        // Dynamically import the WASM module (bundler version for Vite)
+        const wasm = await import('oto-wasm');
         wasmModule = wasm;
         setVersion(wasm.oto_version());
         setWasmLoaded(true);

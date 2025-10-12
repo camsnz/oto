@@ -1,97 +1,340 @@
+# OTO Project Tasks
 # https://taskfile.dev
 
 version: '3'
 
-vars:
-  GREETING: Hello, World!
+includes:
+  npm:
+    taskfile: ./app/npm/Taskfile.yml
+    dir: ./app/npm
+  web:
+    taskfile: ./app/web/Taskfile.yml
+    dir: ./app/web
 
 tasks:
   default:
-    cmd: "task --list"
-    silent: true
-
-  dev:setup:
+    desc: "List all available tasks"
+    dir: "{{.TASKFILE_DIR}}"
     cmds:
-      - "brew install rustup"
-      - "rustup install stable"
-      - "rustup update stable"
+      - "task --list"
+
+  # === Setup & Installation ===
+
+  setup:
+    desc: "Complete development environment setup"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - task: setup:rust
+      - task: setup:tools
+      - task: install
+      - task: link
+
+  setup:rust:
+    desc: "Install Rust toolchain and components"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - "echo 'Checking Rust installation...'"
+      - |
+        if command -v rustup >/dev/null 2>&1; then
+          echo "✓ rustup found, updating..."
+          rustup update stable
+        else
+          echo "Installing rustup..."
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+          source "$HOME/.cargo/env"
+        fi
       - "rustup component add rust-src"
       - "rustup component add rustfmt"
       - "rustup component add clippy"
       - "rustup component add rust-analyzer"
-      - "cargo install cargo-watch"
-      - "cargo install cargo-udeps"
-      - "cargo install wasm-pack"
-  
-  # NPM Package (WASM)
-  npm:build:
-    desc: "Build WASM npm package for all targets"
-    dir: app/npm
-    cmd: "npm run build"
+      - "rustup target add wasm32-unknown-unknown"
 
-  npm:clean:
-    desc: "Clean npm build artifacts"
-    dir: app/npm
-    cmd: "npm run clean"
-
-  npm:pack:
-    desc: "Create npm package tarball"
-    dir: app/npm
+  setup:tools:
+    desc: "Install additional development tools"
+    dir: "{{.TASKFILE_DIR}}"
     cmds:
-      - task: npm:build
-      - "npm pack"
+      - "echo 'Installing cargo tools...'"
+      - "cargo install wasm-pack --quiet 2>/dev/null || echo 'wasm-pack already installed'"
+      - "cargo install cargo-watch --quiet 2>/dev/null || echo 'cargo-watch already installed'"
+      - "echo '✓ Tools installed'"
 
-  # Web App
-  web:dev:
-    desc: "Start web app development server"
-    dir: app/web
-    cmd: "npm run dev"
-
-  web:build:
-    desc: "Build web app for production"
-    dir: app/web
+  install:
+    desc: "Install all project dependencies (Rust + npm packages)"
+    dir: "{{.TASKFILE_DIR}}"
     cmds:
-      - task: npm:build
-      - "npm run build"
+      - "echo 'Installing Rust dependencies...'"
+      - "cargo fetch"
+      - "echo 'Installing npm package dependencies...'"
+      - task: npm:install
+      - "echo 'Installing web app dependencies...'"
+      - task: web:install
+      - "echo '✓ All dependencies installed'"
+      - "echo ''"
+      - "echo 'Note - To use web app, you need to:'"
+      - "echo '  1. Build WASM - task npm build'"
+      - "echo '  2. Link packages - task link'"
+      - "echo '  3. Start dev server - task web dev'"
 
-  web:preview:
-    desc: "Preview production web app build"
-    dir: app/web
-    cmd: "npm run preview"
-
-  # Combined app tasks
-  app:install:
-    desc: "Install dependencies for all apps"
+  link:
+    desc: "Link WASM package to web app for local development"
+    dir: "{{.TASKFILE_DIR}}"
+    deps:
+      - npm:build
     cmds:
-      - cmd: "cd app/npm && npm install"
-      - cmd: "cd app/web && npm install"
+      - "echo 'Linking WASM package...'"
+      - task: npm:link
+      - "cd app/web && npm link oto-wasm"
+      - "echo '✓ Packages linked'"
 
-  app:build:
-    desc: "Build all apps"
+  # === Build Tasks ===
+
+  build:
+    desc: "Build CLI binary (debug mode)"
+    dir: "{{.TASKFILE_DIR}}"
     cmds:
+      - "cargo build"
+
+  build:release:
+    desc: "Build CLI binary (release mode, optimized)"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - "cargo build --release"
+
+  build:all:
+    desc: "Build everything: CLI + WASM + Web App"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - task: build:release
       - task: npm:build
       - task: web:build
 
-  build:
-    cmd: "cargo build"
-    silent: true
+  # === Development Tasks ===
 
-  build:release:
-    cmd: "cargo build --release"
-    silent: true
+  dev:
+    desc: "Start all development servers (cargo watch + web app)"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - "echo 'Starting development environment...'"
+      - "echo 'This will run web app dev server (npm:build must be run first)'"
+      - task: web:dev
 
-  run:release:
-    cmd: "cargo run --release"
-    silent: true
+  dev:cli:
+    desc: "Watch and rebuild CLI on changes"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - "cargo watch -x build"
 
-  run:
-    cmd: "cargo run"
-    silent: true
+  dev:wasm:
+    desc: "Watch and rebuild WASM on changes"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - task: npm:dev
+
+  # === Test Tasks ===
 
   test:
-    cmd: "cargo test"
-    silent: true
-  
+    desc: "Run all Rust tests"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - "cargo test"
+
+  test:unit:
+    desc: "Run unit tests only"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - "cargo test --lib"
+
+  test:integration:
+    desc: "Run integration tests"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - "cargo test --test '*'"
+
   test:acceptance:
-    cmd: "cargo test --test acceptance"
-    silent: true
+    desc: "Run acceptance tests"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - "cargo test --test acceptance_tests"
+
+  test:shell:
+    desc: "Run shell-based acceptance tests"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - "./tests/run_acceptance_tests.sh"
+
+  test:all:
+    desc: "Run all tests (Rust + Shell + Web)"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - task: test
+      - task: test:shell
+      - task: web:test
+      - "echo '✓ All tests passed'"
+
+  # === Quality Tasks ===
+
+  lint:
+    desc: "Lint Rust code with clippy"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - "cargo clippy -- -D warnings"
+
+  lint:fix:
+    desc: "Lint and auto-fix where possible"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - "cargo clippy --fix --allow-dirty --allow-staged"
+
+  format:
+    desc: "Format Rust code"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - "cargo fmt"
+
+  format:check:
+    desc: "Check Rust code formatting"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - "cargo fmt -- --check"
+
+  check:
+    desc: "Run all checks (format, lint, test)"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - task: format:check
+      - task: lint
+      - task: test
+
+  # === Clean Tasks ===
+
+  clean:
+    desc: "Clean all build artifacts"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - "cargo clean"
+      - task: npm:clean
+      - task: web:clean
+      - "echo '✓ All build artifacts cleaned'"
+
+  clean:deps:
+    desc: "Clean dependencies (WARNING: will require re-download)"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - "rm -rf target"
+      - task: npm:clean
+      - task: web:clean
+
+  # === Run Tasks ===
+
+  run:
+    desc: "Run CLI in debug mode"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - "cargo run -- {{.CLI_ARGS}}"
+
+  run:release:
+    desc: "Run CLI in release mode"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - "cargo run --release -- {{.CLI_ARGS}}"
+
+  run:example:
+    desc: "Run example conversion"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - "echo '{\"name\":\"Alice\",\"age\":30}' | cargo run --release -- convert -f json -t yaml"
+
+  # === Documentation Tasks ===
+
+  docs:
+    desc: "Generate and open Rust documentation"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - "cargo doc --open"
+
+  docs:build:
+    desc: "Build Rust documentation"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - "cargo doc --no-deps"
+
+  # === Release Tasks ===
+
+  release:check:
+    desc: "Check if ready for release"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - task: format:check
+      - task: lint
+      - task: test:all
+      - task: build:all
+      - "echo '✓ Release checks passed'"
+
+  release:tag:
+    desc: "Create git tag for release (use: task release:tag VERSION=v1.0.0)"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - |
+        if [ -z "{{.VERSION}}" ]; then
+          echo "Error: VERSION is required. Usage: task release:tag VERSION=v1.0.0"
+          exit 1
+        fi
+      - "git tag -a {{.VERSION}} -m 'Release {{.VERSION}}'"
+      - "echo 'Created tag {{.VERSION}}'"
+      - "echo 'Push with - git push origin {{.VERSION}}'"
+
+  # === Maintenance Tasks ===
+
+  update:
+    desc: "Update all dependencies"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - "cargo update"
+      - "cd app/npm && npm update"
+      - "cd app/web && npm update"
+      - "echo '✓ Dependencies updated'"
+
+  audit:
+    desc: "Audit dependencies for security vulnerabilities"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - "cargo audit"
+      - "cd app/npm && npm audit"
+      - "cd app/web && npm audit"
+
+  # === Utility Tasks ===
+
+  version:
+    desc: "Show version information"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - "echo 'OTO Version'"
+      - "cargo pkgid | cut -d'#' -f2"
+      - "echo ''"
+      - "echo 'Rust Version'"
+      - "rustc --version"
+      - "echo ''"
+      - "echo 'Node Version'"
+      - "node --version"
+      - "echo ''"
+      - "echo 'npm Version'"
+      - "npm --version"
+
+  info:
+    desc: "Show project information"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - "echo '=== OTO Project Information ==='"
+      - "echo ''"
+      - task: version
+      - "echo ''"
+      - "echo 'Project Structure'"
+      - "echo '  CLI - target/release/oto'"
+      - "echo '  WASM - app/npm/dist/'"
+      - "echo '  Web App - app/web/dist/'"
+      - "echo ''"
+      - "echo 'Quick Start'"
+      - "echo '  task setup        - Complete setup'"
+      - "echo '  task build all    - Build everything'"
+      - "echo '  task dev          - Start development'"
+      - "echo '  task test all     - Run all tests'"

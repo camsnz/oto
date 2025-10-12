@@ -1,0 +1,118 @@
+# NPM Package (WASM) Tasks
+# https://taskfile.dev
+
+version: '3'
+
+tasks:
+  default:
+    desc: "List all npm package tasks"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - "task --list"
+
+  install:
+    desc: "Install npm dependencies"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - "npm install"
+
+  build:
+    desc: "Build WASM for all targets (bundler, web, node)"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - "npm run build"
+
+  build:bundler:
+    desc: "Build WASM for bundler only (Webpack/Vite/Parcel)"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - "npm run build:bundler"
+
+  build:web:
+    desc: "Build WASM for web only (browser ES modules)"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - "npm run build:web"
+
+  build:node:
+    desc: "Build WASM for Node.js only"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - "npm run build:node"
+
+  clean:
+    desc: "Clean build artifacts"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - "npm run clean"
+      - "rm -rf node_modules"
+
+  test:
+    desc: "Run npm package tests"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - "npm test"
+
+  dev:
+    desc: "Watch and rebuild on Rust changes"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - "echo 'Watching for changes... (Ctrl+C to stop)'"
+      - "cargo watch -i 'app/**' -i 'tests/**' -i 'target/**' -s 'npm run build:bundler'"
+
+  pack:
+    desc: "Create npm package tarball"
+    dir: "{{.TASKFILE_DIR}}"
+    deps:
+      - build
+    cmds:
+      - "npm pack"
+
+  link:
+    desc: "Link package for local development"
+    dir: "{{.TASKFILE_DIR}}"
+    deps:
+      - build
+    cmds:
+      - "npm link"
+
+  unlink:
+    desc: "Unlink package"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - "npm unlink"
+
+  publish:
+    desc: "Publish to npm (requires npm login)"
+    dir: "{{.TASKFILE_DIR}}"
+    deps:
+      - build
+      - test
+    cmds:
+      - "npm publish"
+
+  publish:dry-run:
+    desc: "Test npm publish without actually publishing"
+    dir: "{{.TASKFILE_DIR}}"
+    deps:
+      - build
+    cmds:
+      - "npm publish --dry-run"
+
+  version:patch:
+    desc: "Bump patch version (0.0.x)"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - "npm version patch"
+
+  version:minor:
+    desc: "Bump minor version (0.x.0)"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - "npm version minor"
+
+  version:major:
+    desc: "Bump major version (x.0.0)"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - "npm version major"

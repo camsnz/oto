@@ -287,27 +287,77 @@ oto/
 
 ## Quick Reference
 
+### Task Commands (Preferred)
+
+OTO uses [go-task](https://taskfile.dev) for consistent build and development workflows. See [doc/TASKS.md](doc/TASKS.md) for complete reference.
+
 ```bash
-# Cargo CLI
-cargo build --release              # Build release binary
-cargo test                         # Run all tests
+# Setup & Installation
+task setup                         # Complete development setup
+task install                       # Install all dependencies
+
+# Build
+task build:release                 # Build CLI (optimized)
+task build:all                     # Build CLI + WASM + Web App
+task npm:build                     # Build WASM for all targets
+task web:build                     # Build web app
+
+# Development
+task dev                           # Start web app dev server
+task dev:cli                       # Watch and rebuild CLI
+task dev:wasm                      # Watch and rebuild WASM
+
+# Testing
+task test                          # Run Rust tests
+task test:all                      # Run all tests (Rust + Shell + Web)
+task check                         # Run format + lint + test
+
+# Quality
+task format                        # Format Rust code
+task lint                          # Lint with clippy
+task clean                         # Clean all build artifacts
+
+# Utility
+task --list                        # List all available tasks
+task info                          # Show project information
+task version                       # Show version info
+```
+
+### Direct Cargo Commands
+
+```bash
+# Build
+cargo build                        # Debug build
+cargo build --release              # Release build
+
+# Test
+cargo test                         # All tests
+cargo test --lib                   # Unit tests only
+
+# Quality
+cargo fmt                          # Format code
+cargo clippy                       # Lint code
+
+# Run
 ./target/release/oto convert -i input.json -o output.yaml
-cargo clippy                       # Lint
-cargo fmt                          # Format
+```
 
-# Task Commands (preferred)
-task --list                        # List all tasks
-task build:release                 # Build release binary
-task test                          # Run tests
-task npm:build                     # Build WASM npm package
-task web:dev                       # Start web app dev server
-task web:build                     # Build web app for production
-task app:install                   # Install dependencies for all apps
-task app:build                     # Build all apps (npm + web)
+### Manual App Commands
 
-# Manual App Commands
-cd app/npm && npm run build        # Build WASM for all targets
-cd app/web && npm run dev          # Run web app dev server
-cd app/web && npm run build        # Build web app for production
+```bash
+# NPM Package
+cd app/npm
+npm install
+npm run build                      # All targets
+npm run build:bundler              # Bundler only
+npm run build:web                  # Browser only
+npm run build:node                 # Node.js only
+
+# Web App
+cd app/web
+npm install
+npm run dev                        # Dev server (localhost:5173)
+npm run build                      # Production build
+npm run preview                    # Preview build
 ```
 

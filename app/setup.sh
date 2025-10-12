@@ -71,6 +71,16 @@ cd ..
 echo "✓ WASM package built"
 echo
 
+# Link WASM package for local development
+echo "🔗 Linking WASM package..."
+cd npm
+npm link
+cd ../web
+npm link oto-wasm
+cd ..
+echo "✓ Packages linked"
+echo
+
 echo "✅ Setup complete!"
 echo
 echo "Next steps:"

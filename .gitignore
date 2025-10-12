@@ -32,6 +32,5 @@ tmp/
 package-lock.json
 
 # App distributions
-/app/npm/dist/
-/app/web/dist/
-/app/web/node_modules/
+dist/
+node_modules/
