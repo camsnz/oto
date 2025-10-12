@@ -60,7 +60,7 @@ impl Format {
         match self {
             Format::Json => json::serialize(value, pretty),
             Format::Yaml => yaml::serialize(value),
-            Format::Xml => xml::serialize(value),
+            Format::Xml => xml::serialize(value, pretty),
         }
     }
 }

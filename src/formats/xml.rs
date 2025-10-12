@@ -15,59 +15,59 @@ pub fn parse(data: &str) -> crate::error::Result<Value> {
 }
 
 /// Serialize to XML
-pub fn serialize(value: &Value) -> crate::error::Result<String> {
-    serialize_to_xml(value, None).map_err(|e| OtoError::SerializeError {
+pub fn serialize(value: &Value, pretty: bool) -> crate::error::Result<String> {
+    serialize_to_xml(value, None, pretty).map_err(|e| OtoError::SerializeError {
         format: "XML".to_string(),
         message: e.to_string(),
     })
 }
 
 /// Serialize a JSON value to XML with type attributes
-pub fn serialize_to_xml(value: &Value, root_name: Option<&str>) -> anyhow::Result<String> {
-    let mut output = String::from("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
+pub fn serialize_to_xml(value: &Value, root_name: Option<&str>, pretty: bool) -> anyhow::Result<String> {
+    let nl = if pretty { "\n" } else { "" };
+    let mut output = format!("<?xml version=\"1.0\" encoding=\"UTF-8\"?>{}", nl);
 
     // Determine root element name
     let root = root_name.unwrap_or("root");
 
     // Always wrap in root element
-    output.push_str(&format!("<{}>\n", root));
+    output.push_str(&format!("<{}>{}", root, nl));
 
     // Serialize the object contents
     if let Value::Object(map) = value {
         for (key, val) in map {
-            output.push_str(&serialize_element(key, val, 1)?);
+            output.push_str(&serialize_element(key, val, 1, pretty)?);
         }
     } else {
         // For non-object values, serialize as a single element
-        output.push_str(&serialize_element("value", value, 1)?);
+        output.push_str(&serialize_element("value", value, 1, pretty)?);
     }
 
-    output.push_str(&format!("</{}>\n", root));
+    output.push_str(&format!("</{}>{}", root, nl));
     Ok(output)
 }
 
 /// Serialize a single XML element with proper type attributes
-fn serialize_element(name: &str, value: &Value, indent: usize) -> anyhow::Result<String> {
-    let indent_str = "  ".repeat(indent);
+fn serialize_element(name: &str, value: &Value, indent: usize, pretty: bool) -> anyhow::Result<String> {
+    let indent_str = if pretty { "  ".repeat(indent) } else { String::new() };
+    let nl = if pretty { "\n" } else { "" };
 
     match value {
         Value::Null => {
             // Null needs type (else "null" is a string)
             Ok(format!(
-                "{}<{} type=\"null\">null</{}>\n",
-                indent_str, name, name
+                "{}<{} type=\"null\">null</{}>{}", indent_str, name, name, nl
             ))
         }
         Value::Bool(b) => {
             // Bool needs type (else "true"/"false" are strings)
             Ok(format!(
-                "{}<{} type=\"bool\">{}</{}>\n",
-                indent_str, name, b, name
+                "{}<{} type=\"bool\">{}</{}>{}", indent_str, name, b, name, nl
             ))
         }
         Value::Number(n) => {
             // Numbers auto-detect, no type needed
-            Ok(format!("{}<{}>{}</{}>\n", indent_str, name, n, name))
+            Ok(format!("{}<{}>{}</{}>{}", indent_str, name, n, name, nl))
         }
         Value::String(s) => {
             let escaped = escape_xml(s);
@@ -75,66 +75,66 @@ fn serialize_element(name: &str, value: &Value, indent: usize) -> anyhow::Result
             let looks_like_number = s.parse::<f64>().is_ok();
             if looks_like_number {
                 Ok(format!(
-                    "{}<{} t=\"s\">{}</{}>\n",
-                    indent_str, name, escaped, name
+                    "{}<{} t=\"s\">{}</{}>{}", indent_str, name, escaped, name, nl
                 ))
             } else {
                 // Normal strings auto-detect
-                Ok(format!("{}<{}>{}</{}>\n", indent_str, name, escaped, name))
+                Ok(format!("{}<{}>{}</{}>{}", indent_str, name, escaped, name, nl))
             }
         }
-        Value::Array(arr) => serialize_array(name, arr, indent),
-        Value::Object(map) => serialize_object(name, map, indent),
+        Value::Array(arr) => serialize_array(name, arr, indent, pretty),
+        Value::Object(map) => serialize_object(name, map, indent, pretty),
     }
 }
 
 /// Serialize an array with proper list attributes (oto-xml-list format)
-fn serialize_array(name: &str, arr: &[Value], indent: usize) -> anyhow::Result<String> {
-    let indent_str = "  ".repeat(indent);
-    let child_indent_str = "  ".repeat(indent + 1);
+fn serialize_array(name: &str, arr: &[Value], indent: usize, pretty: bool) -> anyhow::Result<String> {
+    let indent_str = if pretty { "  ".repeat(indent) } else { String::new() };
+    let child_indent_str = if pretty { "  ".repeat(indent + 1) } else { String::new() };
+    let nl = if pretty { "\n" } else { "" };
 
     if arr.is_empty() {
-        return Ok(format!("{}<{} type=\"list\"/>\n", indent_str, name));
+        return Ok(format!("{}<{} type=\"list\"/>{}", indent_str, name, nl));
     }
 
     // All arrays use type="list" consistently
-    let mut output = format!("{}<{} type=\"list\">\n", indent_str, name);
+    let mut output = format!("{}<{} type=\"list\">{}", indent_str, name, nl);
 
     for item in arr {
         match item {
             Value::Null => {
                 // Use <u> for undefined/null
-                output.push_str(&format!("{}<u>null</u>\n", child_indent_str));
+                output.push_str(&format!("{}<u>null</u>{}", child_indent_str, nl));
             }
             Value::Bool(b) => {
                 // Use <b> for boolean
-                output.push_str(&format!("{}<b>{}</b>\n", child_indent_str, b));
+                output.push_str(&format!("{}<b>{}</b>{}", child_indent_str, b, nl));
             }
             Value::Number(n) => {
                 // Use <n> for number
-                output.push_str(&format!("{}<n>{}</n>\n", child_indent_str, n));
+                output.push_str(&format!("{}<n>{}</n>{}", child_indent_str, n, nl));
             }
             Value::String(s) => {
                 let escaped = escape_xml(s);
                 // Use <s> for string
-                output.push_str(&format!("{}<s>{}</s>\n", child_indent_str, escaped));
+                output.push_str(&format!("{}<s>{}</s>{}", child_indent_str, escaped, nl));
             }
             Value::Array(inner_arr) => {
                 // Nested array - use <l> element with type="list"
-                output.push_str(&serialize_array("l", inner_arr, indent + 1)?);
+                output.push_str(&serialize_array("l", inner_arr, indent + 1, pretty)?);
             }
             Value::Object(map) => {
                 // Object in array - use <o> element
-                output.push_str(&format!("{}<o>\n", child_indent_str));
+                output.push_str(&format!("{}<o>{}", child_indent_str, nl));
                 for (key, val) in map {
-                    output.push_str(&serialize_element(key, val, indent + 2)?);
+                    output.push_str(&serialize_element(key, val, indent + 2, pretty)?);
                 }
-                output.push_str(&format!("{}</o>\n", child_indent_str));
+                output.push_str(&format!("{}</o>{}", child_indent_str, nl));
             }
         }
     }
 
-    output.push_str(&format!("{}</{}>\n", indent_str, name));
+    output.push_str(&format!("{}</{}>{}", indent_str, name, nl));
     Ok(output)
 }
 
@@ -143,22 +143,24 @@ fn serialize_object(
     name: &str,
     map: &serde_json::Map<String, Value>,
     indent: usize,
+    pretty: bool,
 ) -> anyhow::Result<String> {
-    let indent_str = "  ".repeat(indent);
+    let indent_str = if pretty { "  ".repeat(indent) } else { String::new() };
+    let nl = if pretty { "\n" } else { "" };
 
     if map.is_empty() {
         // Empty object - no type needed, structure is clear
-        return Ok(format!("{}<{}/>\n", indent_str, name));
+        return Ok(format!("{}<{}/>{}", indent_str, name, nl));
     }
 
     // Objects don't need type attribute - structure (child elements) implies it
-    let mut output = format!("{}<{}>\n", indent_str, name);
+    let mut output = format!("{}<{}>{}", indent_str, name, nl);
 
     for (key, value) in map {
-        output.push_str(&serialize_element(key, value, indent + 1)?);
+        output.push_str(&serialize_element(key, value, indent + 1, pretty)?);
     }
 
-    output.push_str(&format!("{}</{}>\n", indent_str, name));
+    output.push_str(&format!("{}</{}>{}", indent_str, name, nl));
     Ok(output)
 }
 

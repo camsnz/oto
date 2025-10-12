@@ -150,7 +150,7 @@ export function useOtoConverter() {
         fromFormat,
         toFormat,
         minify,
-        !preserveComments
+        preserveComments  // Fixed: was !preserveComments
       );
       return result;
     } catch (err: any) {
