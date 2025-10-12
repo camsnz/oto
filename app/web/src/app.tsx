@@ -1,6 +1,5 @@
-import { useState, useEffect } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import './app.css';
-// await import('oto-wasm')
 
 // WASM module will be initialized on component mount
 let wasmModule: any = null;

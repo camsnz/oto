@@ -20,6 +20,14 @@ Interactive web application for converting between YAML, JSON, and XML formats, 
 2. **Rust toolchain** with `wasm32-unknown-unknown` target
 3. **wasm-pack** (`cargo install wasm-pack`)
 
+### Vite WASM Plugins
+
+This web app uses official Vite plugins for WASM support:
+- `vite-plugin-wasm` - Handles WASM module loading
+- `vite-plugin-top-level-await` - Enables async WASM initialization
+
+These are automatically installed with `npm install`.
+
 ### Setup
 
 ```bash

@@ -82,8 +82,7 @@ tasks:
       - npm:build
     cmds:
       - "echo 'Linking WASM package...'"
-      - task: npm:link
-      - "cd app/web && npm link oto-wasm"
+      - "cd app/web && npm install"
       - "echo '✓ Packages linked'"
 
   # === Build Tasks ===

@@ -2,16 +2,16 @@
   "name": "oto-wasm",
   "version": "0.1.0",
   "description": "One To One - Convert between YAML, JSON, and XML formats (WebAssembly build)",
-  "main": "dist/bundler/oto_wasm.js",
-  "types": "dist/bundler/oto_wasm.d.ts",
+  "main": "dist/bundler/oto.js",
+  "types": "dist/bundler/oto.d.ts",
   "exports": {
     ".": {
-      "import": "./dist/bundler/oto_wasm.js",
-      "require": "./dist/node/oto_wasm.js",
-      "types": "./dist/bundler/oto_wasm.d.ts"
+      "import": "./dist/bundler/oto.js",
+      "require": "./dist/node/oto.js",
+      "types": "./dist/bundler/oto.d.ts"
     },
-    "./web": "./dist/web/oto_wasm.js",
-    "./node": "./dist/node/oto_wasm.js"
+    "./web": "./dist/web/oto.js",
+    "./node": "./dist/node/oto.js"
   },
   "files": [
     "dist/**/*",
