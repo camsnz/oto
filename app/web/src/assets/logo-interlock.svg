@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <!-- Interlocking circles with T connector -->
+  <defs>
+    <linearGradient id="interlock-cyan" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#00BCD4;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#A7E8F2;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="interlock-orange" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#FFD8A8;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#FF9800;stop-opacity:1" />
+    </linearGradient>
+    <!-- Mask for overlapping effect -->
+    <mask id="left-mask">
+      <rect width="200" height="200" fill="white"/>
+      <circle cx="130" cy="100" r="32" fill="black"/>
+    </mask>
+  </defs>
+  
+  <!-- Left O (cyan, masked) -->
+  <circle cx="70" cy="100" r="30" fill="none" stroke="url(#interlock-cyan)" stroke-width="12" mask="url(#left-mask)"/>
+  
+  <!-- Right O (orange) -->
+  <circle cx="130" cy="100" r="30" fill="none" stroke="url(#interlock-orange)" stroke-width="12"/>
+  
+  <!-- T connector in middle (obsidian) -->
+  <g fill="#1C1E21">
+    <rect x="95" y="90" width="10" height="40" rx="2"/>
+    <rect x="80" y="90" width="40" height="10" rx="2"/>
+  </g>
+  
+  <!-- Inner dots for visual interest -->
+  <circle cx="70" cy="100" r="8" fill="#00BCD4" opacity="0.6"/>
+  <circle cx="130" cy="100" r="8" fill="#FF9800" opacity="0.6"/>
+</svg>

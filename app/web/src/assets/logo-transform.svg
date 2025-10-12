@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <!-- Transformation/conversion style: O's with arrows, T in center -->
+  <defs>
+    <linearGradient id="transform-cyan" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#00BCD4;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#A7E8F2;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="transform-orange" x1="100%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" style="stop-color:#FF9800;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#FFD8A8;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Left O with arrow (cyan) -->
+  <g>
+    <circle cx="60" cy="100" r="28" fill="none" stroke="url(#transform-cyan)" stroke-width="8" 
+            stroke-dasharray="140 50" stroke-dashoffset="0"/>
+    <!-- Arrow pointing right -->
+    <path d="M 85 95 L 95 100 L 85 105" fill="none" stroke="#00BCD4" stroke-width="6" 
+          stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  
+  <!-- Center T (obsidian, bold) -->
+  <g fill="#1C1E21">
+    <rect x="95" y="85" width="10" height="30" rx="2"/>
+    <rect x="85" y="85" width="30" height="10" rx="2"/>
+  </g>
+  
+  <!-- Right O with arrow (orange) -->
+  <g>
+    <circle cx="140" cy="100" r="28" fill="none" stroke="url(#transform-orange)" stroke-width="8"
+            stroke-dasharray="140 50" stroke-dashoffset="-45"/>
+    <!-- Arrow pointing left/down -->
+    <path d="M 115 105 L 105 100 L 115 95" fill="none" stroke="#FF9800" stroke-width="6" 
+          stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  
+  <!-- Subtle conversion arrows around T -->
+  <g opacity="0.3">
+    <path d="M 100 78 L 100 72" stroke="#7C8692" stroke-width="2" stroke-linecap="round"/>
+    <path d="M 97 75 L 100 72 L 103 75" fill="none" stroke="#7C8692" stroke-width="2" 
+          stroke-linecap="round" stroke-linejoin="round"/>
+    
+    <path d="M 100 122 L 100 128" stroke="#7C8692" stroke-width="2" stroke-linecap="round"/>
+    <path d="M 97 125 L 100 128 L 103 125" fill="none" stroke="#7C8692" stroke-width="2" 
+          stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
