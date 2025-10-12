@@ -213,6 +213,28 @@ cd ../web && npm link oto-wasm
 npm run dev
 ```
 
+## Validate Your Setup
+
+After installation, run the health check to ensure everything is working:
+
+```bash
+# Full project health check
+task health
+
+# Web app only
+task web:health
+
+# Or manually test
+cargo test                    # Rust tests
+cd app/web && npm run build  # Web app build
+```
+
+**What it checks:**
+- ✅ TypeScript types are valid
+- ✅ Production build succeeds
+- ✅ All tests pass
+- ✅ Code formatting and linting
+
 ## Documentation
 
 - **Main README**: [README.md](README.md)

@@ -204,6 +204,22 @@ tasks:
       - task: lint
       - task: test
 
+  health:
+    desc: "Run comprehensive health checks (Rust + Web App)"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - "echo '🏥 Running comprehensive health checks...'"
+      - "echo ''"
+      - "echo '📦 Rust CLI Health Check'"
+      - "echo '========================'"
+      - task: check
+      - "echo ''"
+      - "echo '🌐 Web App Health Check'"
+      - "echo '========================'"
+      - task: web:health
+      - "echo ''"
+      - "echo '🎉 All health checks passed!'"
+
   # === Clean Tasks ===
 
   clean:

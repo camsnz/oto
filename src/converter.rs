@@ -1,8 +1,8 @@
 //! Core conversion logic
 
+use crate::comments::{self, CommentMap};
 use crate::error::Result;
 use crate::formats::Format;
-use crate::comments::{self, CommentMap};
 use crate::warnings::{self, WarningCollector};
 
 /// Options for conversion
@@ -25,13 +25,13 @@ impl ConversionOptions {
             process_comments: true,
         }
     }
-    
+
     pub fn minify(mut self) -> Self {
         self.minify = true;
         self.pretty = false;
         self
     }
-    
+
     pub fn no_comments(mut self) -> Self {
         self.process_comments = false;
         self
@@ -81,18 +81,15 @@ fn extract_comments(data: &str, format: Format) -> anyhow::Result<CommentMap> {
     match format {
         Format::Json => {
             // Extract JSON/JSON5 comments
-            comments::extract_json5_comments(data)
-                .or_else(|_| Ok(CommentMap::new()))
+            comments::extract_json5_comments(data).or_else(|_| Ok(CommentMap::new()))
         }
         Format::Yaml => {
             // Extract YAML comments
-            comments::extract_yaml_comments(data)
-                .or_else(|_| Ok(CommentMap::new()))
+            comments::extract_yaml_comments(data).or_else(|_| Ok(CommentMap::new()))
         }
         Format::Xml => {
             // Extract XML comments
-            comments::extract_xml_comments(data)
-                .or_else(|_| Ok(CommentMap::new()))
+            comments::extract_xml_comments(data).or_else(|_| Ok(CommentMap::new()))
         }
     }
 }
@@ -108,4 +105,3 @@ fn add_comments_to_output(
         Format::Xml => comments::add_xml_comments(output, comment_map),
     })
 }
-

@@ -25,10 +25,9 @@ pub fn serialize(value: &Value, pretty: bool) -> Result<String> {
     } else {
         serde_json::to_string(value)
     };
-    
+
     result.map_err(|e| OtoError::SerializeError {
         format: "JSON".to_string(),
         message: e.to_string(),
     })
 }
-

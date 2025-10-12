@@ -4,10 +4,10 @@
 
 #![cfg(feature = "wasm")]
 
-use wasm_bindgen::prelude::*;
 use crate::converter::{convert, ConversionOptions};
 use crate::formats::Format;
 use std::str::FromStr;
+use wasm_bindgen::prelude::*;
 
 /// Initialize panic hook for better error messages in the browser
 #[wasm_bindgen(start)]
@@ -51,48 +51,42 @@ pub fn oto_convert(
     process_comments: bool,
 ) -> Result<JsValue, JsValue> {
     // Parse formats
-    let from = Format::from_str(from_format)
-        .map_err(|e| JsValue::from_str(&format!("Invalid source format '{}': {}", from_format, e)))?;
-    
+    let from = Format::from_str(from_format).map_err(|e| {
+        JsValue::from_str(&format!("Invalid source format '{}': {}", from_format, e))
+    })?;
+
     let to = Format::from_str(to_format)
         .map_err(|e| JsValue::from_str(&format!("Invalid target format '{}': {}", to_format, e)))?;
-    
+
     // Create conversion options
     let mut options = ConversionOptions::new(from, to);
     options.minify = minify;
     options.pretty = !minify;
     options.process_comments = process_comments;
-    
+
     // Perform conversion
     let (output, warnings) = convert(input, options)
         .map_err(|e| JsValue::from_str(&format!("Conversion error: {}", e)))?;
-    
+
     // Collect warnings
-    let warning_messages: Vec<String> = warnings.warnings
-        .iter()
-        .map(|w| w.to_string())
-        .collect();
-    
+    let warning_messages: Vec<String> = warnings.warnings.iter().map(|w| w.to_string()).collect();
+
     // Create result object
     let result = js_sys::Object::new();
-    
+
     js_sys::Reflect::set(
         &result,
         &JsValue::from_str("output"),
         &JsValue::from_str(&output),
     )?;
-    
+
     let warnings_array = js_sys::Array::new();
     for warning in warning_messages {
         warnings_array.push(&JsValue::from_str(&warning));
     }
-    
-    js_sys::Reflect::set(
-        &result,
-        &JsValue::from_str("warnings"),
-        &warnings_array,
-    )?;
-    
+
+    js_sys::Reflect::set(&result, &JsValue::from_str("warnings"), &warnings_array)?;
+
     Ok(JsValue::from(result))
 }
 
@@ -122,19 +116,20 @@ pub fn oto_convert_simple(
     to_format: &str,
 ) -> Result<String, JsValue> {
     // Parse formats
-    let from = Format::from_str(from_format)
-        .map_err(|e| JsValue::from_str(&format!("Invalid source format '{}': {}", from_format, e)))?;
-    
+    let from = Format::from_str(from_format).map_err(|e| {
+        JsValue::from_str(&format!("Invalid source format '{}': {}", from_format, e))
+    })?;
+
     let to = Format::from_str(to_format)
         .map_err(|e| JsValue::from_str(&format!("Invalid target format '{}': {}", to_format, e)))?;
-    
+
     // Create conversion options with defaults
     let options = ConversionOptions::new(from, to);
-    
+
     // Perform conversion
     let (output, _warnings) = convert(input, options)
         .map_err(|e| JsValue::from_str(&format!("Conversion error: {}", e)))?;
-    
+
     Ok(output)
 }
 
@@ -162,4 +157,3 @@ pub fn oto_validate_xml(input: &str) -> bool {
     use crate::formats::xml;
     xml::deserialize_from_xml(input).is_ok()
 }
-

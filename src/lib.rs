@@ -22,20 +22,19 @@
 
 // Public modules
 pub mod cli;
-pub mod formats;
 pub mod comments;
-pub mod warnings;
 pub mod converter;
 pub mod error;
+pub mod formats;
+pub mod warnings;
 
 // WebAssembly bindings (optional, enabled with "wasm" feature)
 #[cfg(feature = "wasm")]
 pub mod wasm;
 
 // Re-exports for convenience
+pub use comments::{Comment, CommentMap};
+pub use converter::{convert, ConversionOptions};
 pub use error::{OtoError, Result};
 pub use formats::Format;
-pub use converter::{convert, ConversionOptions};
 pub use warnings::{Warning, WarningCollector};
-pub use comments::{Comment, CommentMap};
-

@@ -3,7 +3,7 @@
 use crate::cli::ConvertArgs;
 use crate::converter::{convert, ConversionOptions};
 use crate::error::Result;
-use crate::formats::{Format, detection};
+use crate::formats::{detection, Format};
 use anyhow::Context;
 use std::fs;
 use std::io::{self, Read, Write};
@@ -21,7 +21,8 @@ pub fn execute_convert(args: ConvertArgs) -> Result<()> {
              Examples:\n\
              oto convert -f json -t yaml < input.json\n\
              oto convert -i input.json -o output.yaml\n\n\
-             Run 'oto convert --help' for more information.".to_string()
+             Run 'oto convert --help' for more information."
+                .to_string(),
         ));
     }
 
@@ -36,13 +37,13 @@ pub fn execute_convert(args: ConvertArgs) -> Result<()> {
 
     // Build conversion options
     let mut options = ConversionOptions::new(from_format, to_format);
-    
+
     if args.minify {
         options = options.minify();
     } else {
         options.pretty = true;
     }
-    
+
     if args.no_comments || args.minify {
         options = options.no_comments();
     }
@@ -63,17 +64,15 @@ fn read_input(input: &Option<PathBuf>) -> Result<String> {
     match input {
         Some(path) => fs::read_to_string(path)
             .with_context(|| format!("Failed to read input file: {}", path.display()))
-            .map_err(|e| crate::error::OtoError::IoError(
-                std::io::Error::new(std::io::ErrorKind::Other, e.to_string())
-            )),
+            .map_err(|e| crate::error::OtoError::IoError(std::io::Error::other(e.to_string()))),
         None => {
             let mut buffer = String::new();
             io::stdin()
                 .read_to_string(&mut buffer)
                 .context("Failed to read from stdin")
-                .map_err(|e| crate::error::OtoError::IoError(
-                    std::io::Error::new(std::io::ErrorKind::Other, e.to_string())
-                ))?;
+                .map_err(|e| {
+                    crate::error::OtoError::IoError(std::io::Error::other(e.to_string()))
+                })?;
             Ok(buffer)
         }
     }
@@ -114,7 +113,8 @@ fn determine_output_format(args: &ConvertArgs) -> Result<Format> {
          Examples:\n\
          oto convert -i input.json -t yaml\n\
          oto convert -i input.json -o output.yaml\n\n\
-         Run 'oto convert --help' for more information.".to_string()
+         Run 'oto convert --help' for more information."
+            .to_string(),
     ))
 }
 
@@ -122,17 +122,10 @@ fn write_output(output: &Option<PathBuf>, data: &str) -> Result<()> {
     match output {
         Some(path) => fs::write(path, data)
             .with_context(|| format!("Failed to write output file: {}", path.display()))
-            .map_err(|e| crate::error::OtoError::IoError(
-                std::io::Error::new(std::io::ErrorKind::Other, e.to_string())
-            )),
-        None => {
-            io::stdout()
-                .write_all(data.as_bytes())
-                .context("Failed to write to stdout")
-                .map_err(|e| crate::error::OtoError::IoError(
-                    std::io::Error::new(std::io::ErrorKind::Other, e.to_string())
-                ))
-        }
+            .map_err(|e| crate::error::OtoError::IoError(std::io::Error::other(e.to_string()))),
+        None => io::stdout()
+            .write_all(data.as_bytes())
+            .context("Failed to write to stdout")
+            .map_err(|e| crate::error::OtoError::IoError(std::io::Error::other(e.to_string()))),
     }
 }
-

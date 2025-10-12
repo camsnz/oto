@@ -1,14 +1,14 @@
 //! Format handling for JSON, YAML, and XML
 
-pub mod json;
-pub mod yaml;
-pub mod xml;
 pub mod detection;
+pub mod json;
+pub mod xml;
+pub mod yaml;
 
 use crate::error::Result;
-use serde_json::Value;
-use std::path::PathBuf;
 use anyhow::Context;
+use serde_json::Value;
+use std::path::Path;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Format {
@@ -25,17 +25,21 @@ impl std::str::FromStr for Format {
             "json" => Ok(Format::Json),
             "yaml" | "yml" => Ok(Format::Yaml),
             "xml" => Ok(Format::Xml),
-            _ => Err(anyhow::anyhow!("Unknown format: {}. Supported formats: json, yaml, xml", s)),
+            _ => Err(anyhow::anyhow!(
+                "Unknown format: {}. Supported formats: json, yaml, xml",
+                s
+            )),
         }
     }
 }
 
 impl Format {
-    pub fn from_extension(path: &PathBuf) -> anyhow::Result<Self> {
-        let ext = path.extension()
+    pub fn from_extension(path: &Path) -> anyhow::Result<Self> {
+        let ext = path
+            .extension()
             .and_then(|ext| ext.to_str())
             .ok_or_else(|| anyhow::anyhow!("File has no extension: {}", path.display()))?;
-        
+
         ext.parse()
             .with_context(|| format!(
                 "Unknown file extension '.{}' for file: {}\nSupported extensions: .json, .yaml, .yml, .xml",
@@ -43,7 +47,7 @@ impl Format {
                 path.display()
             ))
     }
-    
+
     pub fn parse(&self, data: &str) -> Result<Value> {
         match self {
             Format::Json => json::parse(data),
@@ -51,7 +55,7 @@ impl Format {
             Format::Xml => xml::parse(data),
         }
     }
-    
+
     pub fn serialize(&self, value: &Value, pretty: bool) -> Result<String> {
         match self {
             Format::Json => json::serialize(value, pretty),
@@ -60,4 +64,3 @@ impl Format {
         }
     }
 }
-

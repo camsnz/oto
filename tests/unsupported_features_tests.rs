@@ -19,11 +19,12 @@ person1:
     let input_file = temp_dir.path().join("input.yaml");
     fs::write(&input_file, yaml).unwrap();
 
-    let mut cmd = { let mut cmd = Command::cargo_bin("oto").unwrap(); cmd.arg("convert"); cmd };
-    cmd.arg("-i")
-        .arg(input_file)
-        .arg("-t")
-        .arg("json");
+    let mut cmd = {
+        let mut cmd = Command::cargo_bin("oto").unwrap();
+        cmd.arg("convert");
+        cmd
+    };
+    cmd.arg("-i").arg(input_file).arg("-t").arg("json");
 
     cmd.assert()
         .success()
@@ -46,11 +47,12 @@ data: !!binary SGVsbG8=
     let input_file = temp_dir.path().join("input.yaml");
     fs::write(&input_file, yaml).unwrap();
 
-    let mut cmd = { let mut cmd = Command::cargo_bin("oto").unwrap(); cmd.arg("convert"); cmd };
-    cmd.arg("-i")
-        .arg(input_file)
-        .arg("-t")
-        .arg("json");
+    let mut cmd = {
+        let mut cmd = Command::cargo_bin("oto").unwrap();
+        cmd.arg("convert");
+        cmd
+    };
+    cmd.arg("-i").arg(input_file).arg("-t").arg("json");
 
     cmd.assert()
         .success()
@@ -75,11 +77,12 @@ title: Second
     let input_file = temp_dir.path().join("input.yaml");
     fs::write(&input_file, yaml).unwrap();
 
-    let mut cmd = { let mut cmd = Command::cargo_bin("oto").unwrap(); cmd.arg("convert"); cmd };
-    cmd.arg("-i")
-        .arg(input_file)
-        .arg("-t")
-        .arg("json");
+    let mut cmd = {
+        let mut cmd = Command::cargo_bin("oto").unwrap();
+        cmd.arg("convert");
+        cmd
+    };
+    cmd.arg("-i").arg(input_file).arg("-t").arg("json");
 
     // Multiple documents cause serde_yaml to fail parsing entirely
     cmd.assert()
@@ -102,11 +105,12 @@ fn test_yaml_complex_keys_parse_failure() {
     let input_file = temp_dir.path().join("input.yaml");
     fs::write(&input_file, yaml).unwrap();
 
-    let mut cmd = { let mut cmd = Command::cargo_bin("oto").unwrap(); cmd.arg("convert"); cmd };
-    cmd.arg("-i")
-        .arg(input_file)
-        .arg("-t")
-        .arg("json");
+    let mut cmd = {
+        let mut cmd = Command::cargo_bin("oto").unwrap();
+        cmd.arg("convert");
+        cmd
+    };
+    cmd.arg("-i").arg(input_file).arg("-t").arg("json");
 
     // Complex keys cause serde_yaml to fail parsing entirely
     cmd.assert()
@@ -129,11 +133,12 @@ fn test_xml_attributes_warning() {
     let input_file = temp_dir.path().join("input.xml");
     fs::write(&input_file, xml).unwrap();
 
-    let mut cmd = { let mut cmd = Command::cargo_bin("oto").unwrap(); cmd.arg("convert"); cmd };
-    cmd.arg("-i")
-        .arg(input_file)
-        .arg("-t")
-        .arg("json");
+    let mut cmd = {
+        let mut cmd = Command::cargo_bin("oto").unwrap();
+        cmd.arg("convert");
+        cmd
+    };
+    cmd.arg("-i").arg(input_file).arg("-t").arg("json");
 
     cmd.assert()
         .success()
@@ -153,11 +158,12 @@ fn test_xml_cdata_warning() {
     let input_file = temp_dir.path().join("input.xml");
     fs::write(&input_file, xml).unwrap();
 
-    let mut cmd = { let mut cmd = Command::cargo_bin("oto").unwrap(); cmd.arg("convert"); cmd };
-    cmd.arg("-i")
-        .arg(input_file)
-        .arg("-t")
-        .arg("json");
+    let mut cmd = {
+        let mut cmd = Command::cargo_bin("oto").unwrap();
+        cmd.arg("convert");
+        cmd
+    };
+    cmd.arg("-i").arg(input_file).arg("-t").arg("json");
 
     cmd.assert()
         .success()
@@ -179,11 +185,12 @@ fn test_xml_processing_instructions_warning() {
     let input_file = temp_dir.path().join("input.xml");
     fs::write(&input_file, xml).unwrap();
 
-    let mut cmd = { let mut cmd = Command::cargo_bin("oto").unwrap(); cmd.arg("convert"); cmd };
-    cmd.arg("-i")
-        .arg(input_file)
-        .arg("-t")
-        .arg("json");
+    let mut cmd = {
+        let mut cmd = Command::cargo_bin("oto").unwrap();
+        cmd.arg("convert");
+        cmd
+    };
+    cmd.arg("-i").arg(input_file).arg("-t").arg("json");
 
     cmd.assert()
         .success()
@@ -203,11 +210,12 @@ fn test_xml_namespaces_warning() {
     let input_file = temp_dir.path().join("input.xml");
     fs::write(&input_file, xml).unwrap();
 
-    let mut cmd = { let mut cmd = Command::cargo_bin("oto").unwrap(); cmd.arg("convert"); cmd };
-    cmd.arg("-i")
-        .arg(input_file)
-        .arg("-t")
-        .arg("json");
+    let mut cmd = {
+        let mut cmd = Command::cargo_bin("oto").unwrap();
+        cmd.arg("convert");
+        cmd
+    };
+    cmd.arg("-i").arg(input_file).arg("-t").arg("json");
 
     cmd.assert()
         .success()
@@ -232,11 +240,12 @@ config:
     let output_file = temp_dir.path().join("output.json");
     fs::write(&input_file, yaml).unwrap();
 
-    let mut cmd = { let mut cmd = Command::cargo_bin("oto").unwrap(); cmd.arg("convert"); cmd };
-    cmd.arg("-i")
-        .arg(&input_file)
-        .arg("-o")
-        .arg(&output_file);
+    let mut cmd = {
+        let mut cmd = Command::cargo_bin("oto").unwrap();
+        cmd.arg("convert");
+        cmd
+    };
+    cmd.arg("-i").arg(&input_file).arg("-o").arg(&output_file);
 
     cmd.assert()
         .success()
@@ -245,7 +254,7 @@ config:
     // Verify output file was created and contains valid JSON
     let output = fs::read_to_string(&output_file).unwrap();
     let parsed: serde_json::Value = json5::from_str(&output).expect("Output should be valid JSON");
-    
+
     // Verify data was preserved (structure exists, anchors are expanded by serde_yaml)
     assert!(parsed.get("defaults").is_some());
     assert!(parsed.get("config").is_some());
@@ -261,11 +270,12 @@ fn test_json_to_json_no_warnings() {
     let input_file = temp_dir.path().join("input.json");
     fs::write(&input_file, json).unwrap();
 
-    let mut cmd = { let mut cmd = Command::cargo_bin("oto").unwrap(); cmd.arg("convert"); cmd };
-    cmd.arg("-i")
-        .arg(input_file)
-        .arg("-t")
-        .arg("json");
+    let mut cmd = {
+        let mut cmd = Command::cargo_bin("oto").unwrap();
+        cmd.arg("convert");
+        cmd
+    };
+    cmd.arg("-i").arg(input_file).arg("-t").arg("json");
 
     cmd.assert()
         .success()
@@ -284,14 +294,14 @@ defaults: &defaults
     let input_file = temp_dir.path().join("input.yaml");
     fs::write(&input_file, yaml).unwrap();
 
-    let mut cmd = { let mut cmd = Command::cargo_bin("oto").unwrap(); cmd.arg("convert"); cmd };
-    cmd.arg("-i")
-        .arg(&input_file)
-        .arg("-t")
-        .arg("yaml");
+    let mut cmd = {
+        let mut cmd = Command::cargo_bin("oto").unwrap();
+        cmd.arg("convert");
+        cmd
+    };
+    cmd.arg("-i").arg(&input_file).arg("-t").arg("yaml");
 
     cmd.assert()
         .success()
         .stderr(predicate::str::contains("warning").not());
 }
-

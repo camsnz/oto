@@ -3,13 +3,17 @@ use std::fs;
 
 /// Helper to run oto conversion
 fn convert(input: &str, from_format: &str, to_format: &str) -> String {
-    let mut cmd = { let mut cmd = Command::cargo_bin("oto").unwrap(); cmd.arg("convert"); cmd };
+    let mut cmd = {
+        let mut cmd = Command::cargo_bin("oto").unwrap();
+        cmd.arg("convert");
+        cmd
+    };
     cmd.write_stdin(input)
         .arg("-f")
         .arg(from_format)
         .arg("-t")
         .arg(to_format);
-    
+
     let output = cmd.assert().success();
     String::from_utf8(output.get_output().stdout.clone()).unwrap()
 }
@@ -25,18 +29,14 @@ fn normalize(s: &str) -> String {
 }
 
 /// Test helper for scenario-based tests
-fn test_scenario(
-    scenario: &str,
-    input_format: &str,
-    output_format: &str,
-) {
+fn test_scenario(scenario: &str, input_format: &str, output_format: &str) {
     let base_path = "tests/fixtures/scenarios";
-    
+
     // Read input file
     let input_file = format!("{}/{}.{}", base_path, scenario, input_format);
     let input = fs::read_to_string(&input_file)
         .unwrap_or_else(|_| panic!("Failed to read input file: {}", input_file));
-    
+
     // Read expected output file
     let output_suffix = match (input_format, output_format) {
         ("json", "json") => "j2j",
@@ -48,28 +48,29 @@ fn test_scenario(
         ("xml", "json") => "x2j",
         ("xml", "yaml") => "x2y",
         ("xml", "xml") => "x2x",
-        _ => panic!("Unknown format combination: {} -> {}", input_format, output_format),
+        _ => panic!(
+            "Unknown format combination: {} -> {}",
+            input_format, output_format
+        ),
     };
-    let expected_file = format!("{}/{}_{}.{}", base_path, scenario, output_suffix, output_format);
+    let expected_file = format!(
+        "{}/{}_{}.{}",
+        base_path, scenario, output_suffix, output_format
+    );
     let expected = fs::read_to_string(&expected_file)
         .unwrap_or_else(|_| panic!("Failed to read expected file: {}", expected_file));
-    
+
     // Convert
     let actual = convert(&input, input_format, output_format);
-    
+
     // Compare (normalized to handle minor whitespace differences)
     let actual_normalized = normalize(&actual);
     let expected_normalized = normalize(&expected);
-    
+
     assert_eq!(
-        actual_normalized,
-        expected_normalized,
+        actual_normalized, expected_normalized,
         "\n\nScenario: {} ({} -> {})\nInput file: {}\nExpected file: {}\n\n",
-        scenario,
-        input_format,
-        output_format,
-        input_file,
-        expected_file
+        scenario, input_format, output_format, input_file, expected_file
     );
 }
 
@@ -277,7 +278,7 @@ fn test_s08_xml_to_xml() {
 fn test_list_scenario_files() {
     let base_path = "tests/fixtures/scenarios";
     let paths = fs::read_dir(base_path).unwrap();
-    
+
     let mut files: Vec<String> = paths
         .filter_map(|entry| {
             entry.ok().and_then(|e| {
@@ -287,14 +288,14 @@ fn test_list_scenario_files() {
             })
         })
         .collect();
-    
+
     files.sort();
-    
+
     println!("\nScenario files found:");
     for file in &files {
         println!("  {}", file);
     }
-    
+
     // Verify s01 files exist
     let expected_s01_files = vec![
         "s01-before-key.json",
@@ -310,7 +311,7 @@ fn test_list_scenario_files() {
         "s01-before-key_x2y.yaml",
         "s01-before-key_x2x.xml",
     ];
-    
+
     for expected in expected_s01_files {
         assert!(
             files.contains(&expected.to_string()),
@@ -319,4 +320,3 @@ fn test_list_scenario_files() {
         );
     }
 }
-

@@ -1,8 +1,8 @@
 //! CLI argument definitions
 
+use crate::formats::Format;
 use clap::{Parser, Subcommand};
 use std::path::PathBuf;
-use crate::formats::Format;
 
 #[derive(Parser, Debug)]
 #[command(name = "oto")]
@@ -17,7 +17,6 @@ pub struct OtoArgs {
 pub enum Commands {
     /// Convert between formats (YAML, JSON, XML)
     Convert(ConvertArgs),
-    
     // Future: Explain command
     // /// Explain the structure of a file
     // Explain(ExplainArgs),
@@ -49,4 +48,3 @@ pub struct ConvertArgs {
     #[arg(long = "no-comments")]
     pub no_comments: bool,
 }
-

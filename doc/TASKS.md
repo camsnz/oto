@@ -153,11 +153,19 @@ task test:all
 | `task format` | Format Rust code |
 | `task format:check` | Check formatting |
 | `task check` | Run format + lint + test |
+| `task health` | **Comprehensive health check (Rust + Web)** |
 | `task web:lint` | Lint TypeScript |
 | `task web:format` | Format web app code |
+| `task web:health` | Web app health check (types + build + test) |
 
 **Examples:**
 ```bash
+# Full project health check (recommended before commits)
+task health
+
+# Web app only
+task web:health
+
 # Check code quality
 task check
 

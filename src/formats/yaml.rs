@@ -18,4 +18,3 @@ pub fn serialize(value: &Value) -> Result<String> {
         message: e.to_string(),
     })
 }
-

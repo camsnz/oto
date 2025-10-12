@@ -20,13 +20,10 @@ pub fn detect_from_content(data: &str) -> Format {
 pub fn detect_from_path(path: &Path) -> Option<Format> {
     path.extension()
         .and_then(|ext| ext.to_str())
-        .and_then(|ext| {
-            match ext.to_lowercase().as_str() {
-                "json" => Some(Format::Json),
-                "yaml" | "yml" => Some(Format::Yaml),
-                "xml" => Some(Format::Xml),
-                _ => None,
-            }
+        .and_then(|ext| match ext.to_lowercase().as_str() {
+            "json" => Some(Format::Json),
+            "yaml" | "yml" => Some(Format::Yaml),
+            "xml" => Some(Format::Xml),
+            _ => None,
         })
 }
-

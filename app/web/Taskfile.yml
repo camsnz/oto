@@ -43,6 +43,25 @@ tasks:
       - "echo 'Web app tests not yet implemented'"
       - "echo 'TODO - Add Vitest or similar test framework'"
 
+  health:
+    desc: "Run all health checks (types, build, test)"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - "echo '🏥 Running health checks...'"
+      - "echo ''"
+      - "echo '1️⃣  Checking TypeScript types...'"
+      - "npx tsc --noEmit"
+      - "echo '✅ TypeScript types OK'"
+      - "echo ''"
+      - "echo '2️⃣  Building production bundle...'"
+      - "npm run build"
+      - "echo '✅ Build successful'"
+      - "echo ''"
+      - "echo '3️⃣  Running tests...'"
+      - task: test
+      - "echo ''"
+      - "echo '🎉 All health checks passed!'"
+
   clean:
     desc: "Clean build artifacts and dependencies"
     dir: "{{.TASKFILE_DIR}}"
