@@ -53,6 +53,14 @@ tasks:
     cmds:
       - "npm test"
 
+  example:
+    desc: "Run the Node.js example"
+    dir: "{{.TASKFILE_DIR}}"
+    deps:
+      - build:node
+    cmds:
+      - "node example.js"
+
   dev:
     desc: "Watch and rebuild on Rust changes"
     dir: "{{.TASKFILE_DIR}}"

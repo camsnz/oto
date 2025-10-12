@@ -1,5 +1,10 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useState, useEffect, useRef } from 'preact/hooks';
 import './app.css';
+import Prism from 'prismjs';
+import 'prismjs/themes/prism-tomorrow.css';
+import 'prismjs/components/prism-json';
+import 'prismjs/components/prism-yaml';
+import 'prismjs/components/prism-markup'; // For XML
 
 // WASM module will be initialized on component mount
 let wasmModule: any = null;
@@ -50,6 +55,7 @@ export function App() {
   const [fromFormat, setFromFormat] = useState<Format>('json');
   const [toFormat, setToFormat] = useState<Format>('yaml');
   const [input, setInput] = useState(examples.json);
+  const [lastConvertedInput, setLastConvertedInput] = useState(examples.json);
   const [output, setOutput] = useState('');
   const [warnings, setWarnings] = useState<string[]>([]);
   const [error, setError] = useState('');
@@ -57,12 +63,20 @@ export function App() {
   const [preserveComments, setPreserveComments] = useState(true);
   const [wasmLoaded, setWasmLoaded] = useState(false);
   const [version, setVersion] = useState('');
+  const [hasChanges, setHasChanges] = useState(false);
+  
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const outputRef = useRef<HTMLPreElement>(null);
+
+  // Detect OS for keyboard shortcut
+  const isMac = typeof navigator !== 'undefined' && navigator.platform.toUpperCase().indexOf('MAC') >= 0;
+  const shortcutKey = isMac ? '⌘' : 'Ctrl';
+  const shortcutText = isMac ? '⌘+Enter' : 'Ctrl+Enter';
 
   // Initialize WASM module
   useEffect(() => {
     async function initWasm() {
       try {
-        // Dynamically import the WASM module (bundler version for Vite)
         const wasm = await import('oto-wasm');
         wasmModule = wasm;
         setVersion(wasm.oto_version());
@@ -76,12 +90,30 @@ export function App() {
     initWasm();
   }, []);
 
-  // Auto-convert on changes
+  // Track input changes
   useEffect(() => {
-    if (wasmLoaded && input) {
-      handleConvert();
+    setHasChanges(input !== lastConvertedInput);
+  }, [input, lastConvertedInput]);
+
+  // Keyboard shortcut handler
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+        e.preventDefault();
+        handleConvert();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [input, fromFormat, toFormat, minify, preserveComments, wasmLoaded]);
+
+  // Syntax highlight output
+  useEffect(() => {
+    if (output && outputRef.current) {
+      Prism.highlightElement(outputRef.current);
     }
-  }, [fromFormat, toFormat, minify, preserveComments, wasmLoaded]);
+  }, [output, toFormat]);
 
   const handleConvert = () => {
     if (!wasmLoaded || !wasmModule) {
@@ -98,10 +130,11 @@ export function App() {
         fromFormat,
         toFormat,
         minify,
-        preserveComments
+        !preserveComments
       );
 
       setOutput(result.output);
+      setLastConvertedInput(input);
       
       if (result.warnings && result.warnings.length > 0) {
         setWarnings(result.warnings);
@@ -113,11 +146,12 @@ export function App() {
   };
 
   const loadExample = () => {
-    setInput(examples[fromFormat]);
+    const exampleText = examples[fromFormat];
+    setInput(exampleText);
     setError('');
   };
 
-  const clearAll = () => {
+  const clearInput = () => {
     setInput('');
     setOutput('');
     setWarnings([]);
@@ -128,77 +162,20 @@ export function App() {
     navigator.clipboard.writeText(output);
   };
 
+  const getFormatLanguage = (format: Format): string => {
+    if (format === 'xml') return 'markup';
+    return format;
+  };
+
   return (
     <div className="app">
-      <header>
+      <header className="main-header">
         <h1>🔄 OTO Converter</h1>
         <p className="subtitle">
           Convert between YAML, JSON, and XML
           {version && <span className="version"> v{version}</span>}
         </p>
       </header>
-
-      <div className="controls">
-        <div className="format-selectors">
-          <label>
-            <span>From:</span>
-            <select 
-              value={fromFormat} 
-              onChange={(e) => setFromFormat((e.target as HTMLSelectElement).value as Format)}
-            >
-              <option value="json">JSON</option>
-              <option value="yaml">YAML</option>
-              <option value="xml">XML</option>
-            </select>
-          </label>
-
-          <span className="arrow">→</span>
-
-          <label>
-            <span>To:</span>
-            <select 
-              value={toFormat} 
-              onChange={(e) => setToFormat((e.target as HTMLSelectElement).value as Format)}
-            >
-              <option value="json">JSON</option>
-              <option value="yaml">YAML</option>
-              <option value="xml">XML</option>
-            </select>
-          </label>
-        </div>
-
-        <div className="options">
-          <label className="checkbox">
-            <input
-              type="checkbox"
-              checked={minify}
-              onChange={(e) => setMinify((e.target as HTMLInputElement).checked)}
-            />
-            <span>Minify</span>
-          </label>
-
-          <label className="checkbox">
-            <input
-              type="checkbox"
-              checked={preserveComments}
-              onChange={(e) => setPreserveComments((e.target as HTMLInputElement).checked)}
-            />
-            <span>Preserve Comments</span>
-          </label>
-        </div>
-
-        <div className="actions">
-          <button 
-            onClick={handleConvert} 
-            disabled={!wasmLoaded}
-            className="primary"
-          >
-            {wasmLoaded ? 'Convert' : 'Loading...'}
-          </button>
-          <button onClick={loadExample}>Load Example</button>
-          <button onClick={clearAll}>Clear</button>
-        </div>
-      </div>
 
       {error && (
         <div className="message error">
@@ -218,37 +195,136 @@ export function App() {
       )}
 
       <div className="editors">
-        <div className="editor-panel">
+        {/* Input Editor */}
+        <div className="editor-panel input-panel">
           <div className="editor-header">
-            <h3>Input ({fromFormat.toUpperCase()})</h3>
+            <div className="format-buttons">
+              <button
+                className={fromFormat === 'json' ? 'active' : ''}
+                onClick={() => setFromFormat('json')}
+              >
+                JSON
+              </button>
+              <button
+                className={fromFormat === 'yaml' ? 'active' : ''}
+                onClick={() => setFromFormat('yaml')}
+              >
+                YAML
+              </button>
+              <button
+                className={fromFormat === 'xml' ? 'active' : ''}
+                onClick={() => setFromFormat('xml')}
+              >
+                XML
+              </button>
+            </div>
+            <div className="header-actions">
+              <button onClick={loadExample} className="btn-secondary" title="Load example">
+                📄 Example
+              </button>
+              <button onClick={clearInput} className="btn-danger" title="Clear input">
+                🗑️ Clear
+              </button>
+            </div>
           </div>
-          <textarea
-            value={input}
-            onInput={(e) => setInput((e.target as HTMLTextAreaElement).value)}
-            placeholder={`Enter your ${fromFormat.toUpperCase()} here...`}
-            spellcheck={false}
-          />
+
+          <div className="editor-body">
+            <div className="line-numbers">
+              {input.split('\n').map((_, i) => (
+                <div key={i} className="line-number">{i + 1}</div>
+              ))}
+            </div>
+            <textarea
+              ref={inputRef}
+              value={input}
+              onInput={(e) => setInput((e.target as HTMLTextAreaElement).value)}
+              placeholder={`Enter your ${fromFormat.toUpperCase()} here...`}
+              spellcheck={false}
+              className="editor-input"
+            />
+          </div>
+
+          <div className="editor-footer">
+            <div className="footer-options">
+              <label className="checkbox">
+                <input
+                  type="checkbox"
+                  checked={minify}
+                  onChange={(e) => setMinify((e.target as HTMLInputElement).checked)}
+                />
+                <span>Minify</span>
+              </label>
+
+              <label className="checkbox">
+                <input
+                  type="checkbox"
+                  checked={preserveComments}
+                  onChange={(e) => setPreserveComments((e.target as HTMLInputElement).checked)}
+                />
+                <span>Preserve Comments</span>
+              </label>
+            </div>
+
+            <button 
+              onClick={handleConvert} 
+              disabled={!wasmLoaded}
+              className={`btn-convert ${hasChanges ? 'has-changes' : ''}`}
+              title={`Convert (${shortcutText})`}
+            >
+              {hasChanges && <span className="change-indicator">●</span>}
+              {wasmLoaded ? 'Convert' : 'Loading...'}
+              <span className="shortcut">{shortcutText}</span>
+            </button>
+          </div>
         </div>
 
-        <div className="editor-panel">
+        {/* Output Display */}
+        <div className="editor-panel output-panel">
           <div className="editor-header">
-            <h3>Output ({toFormat.toUpperCase()})</h3>
+            <div className="format-buttons">
+              <button
+                className={toFormat === 'json' ? 'active' : ''}
+                onClick={() => setToFormat('json')}
+              >
+                JSON
+              </button>
+              <button
+                className={toFormat === 'yaml' ? 'active' : ''}
+                onClick={() => setToFormat('yaml')}
+              >
+                YAML
+              </button>
+              <button
+                className={toFormat === 'xml' ? 'active' : ''}
+                onClick={() => setToFormat('xml')}
+              >
+                XML
+              </button>
+            </div>
             {output && (
-              <button onClick={copyOutput} className="copy-btn" title="Copy to clipboard">
+              <button onClick={copyOutput} className="btn-copy" title="Copy to clipboard">
                 📋 Copy
               </button>
             )}
           </div>
-          <textarea
-            value={output}
-            readOnly
-            placeholder="Converted output will appear here..."
-            spellcheck={false}
-          />
+
+          <div className="editor-body output-body">
+            {output ? (
+              <pre className="output-content">
+                <code ref={outputRef} className={`language-${getFormatLanguage(toFormat)}`}>
+                  {output}
+                </code>
+              </pre>
+            ) : (
+              <div className="output-placeholder">
+                Converted output will appear here...
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
-      <footer>
+      <footer className="main-footer">
         <p>
           <a href="https://github.com/camsnz/oto" target="_blank" rel="noopener noreferrer">
             GitHub

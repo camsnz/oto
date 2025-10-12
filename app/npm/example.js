@@ -3,12 +3,19 @@
  * OTO WebAssembly - Node.js Example
  * 
  * Usage:
- *   node nodejs-example.js
+ *   node example.js
+ * 
+ * After publishing:
+ *   npm install oto-wasm
+ *   node node_modules/oto-wasm/example.js
  */
 
 // Import the OTO WASM module (Node.js target)
-// In production: const { oto_convert, oto_convert_simple, oto_version } = require('oto-wasm');
-const { oto_convert, oto_convert_simple, oto_version } = require('../../pkg-node/oto_wasm.js');
+// For local development (from app/npm directory)
+const { oto_convert, oto_convert_simple, oto_version } = require('./dist/node/oto.js');
+
+// After installing from npm, use:
+// const { oto_convert, oto_convert_simple, oto_version } = require('oto-wasm/node');
 
 console.log('OTO WASM Node.js Example');
 console.log('Version:', oto_version());

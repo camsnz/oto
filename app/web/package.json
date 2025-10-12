@@ -9,8 +9,10 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@types/prismjs": "^1.26.5",
     "oto-wasm": "file:../npm",
-    "preact": "^10.27.2"
+    "preact": "^10.27.2",
+    "prismjs": "^1.30.0"
   },
   "devDependencies": {
     "@preact/preset-vite": "^2.10.2",

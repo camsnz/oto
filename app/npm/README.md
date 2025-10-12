@@ -73,12 +73,24 @@ Returns the OTO version string.
 
 ## Example
 
-See `example.js` for a complete Node.js example:
+See `example.js` for a complete Node.js example with 5 different use cases:
 
 ```bash
+# After installing oto-wasm
 cd node_modules/oto-wasm
 node example.js
+
+# Or for local development
+cd app/npm
+node example.js
 ```
+
+The example demonstrates:
+1. Simple JSON to YAML conversion
+2. YAML to JSON with warning detection
+3. JSON to XML conversion
+4. Round-trip conversion (JSON → YAML → JSON)
+5. Minified output
 
 ## Documentation
 
