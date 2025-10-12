@@ -1,0 +1,156 @@
+/* Loading States and Animations */
+
+/* Output Panel Loading - Spinning Gradient Border */
+.editor-panel.panel-loading.output-panel {
+  position: relative;
+}
+
+.editor-panel.panel-loading.output-panel::before {
+  content: '';
+  position: absolute;
+  top: -3px;
+  left: -3px;
+  right: -3px;
+  bottom: -3px;
+  background: linear-gradient(
+    45deg,
+    #00BCD4,
+    #FF9800,
+    #00BCD4,
+    #FF9800
+  );
+  background-size: 400% 400%;
+  border-radius: 8px;
+  z-index: -1;
+  animation: spin-gradient 3s linear infinite;
+}
+
+@keyframes spin-gradient {
+  0% {
+    background-position: 0% 50%;
+    transform: rotate(0deg);
+  }
+  100% {
+    background-position: 100% 50%;
+    transform: rotate(360deg);
+  }
+}
+
+/* Format Buttons Loading - Animated Gradient Slide */
+.format-buttons.loading button {
+  position: relative;
+  overflow: hidden;
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.format-buttons.loading button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(0, 188, 212, 0.3) 25%,
+    rgba(255, 152, 0, 0.3) 75%,
+    transparent
+  );
+  animation: slide-gradient 2s ease-in-out infinite;
+}
+
+@keyframes slide-gradient {
+  0% {
+    left: -100%;
+    transform: rotate(-2deg);
+  }
+  100% {
+    left: 100%;
+    transform: rotate(2deg);
+  }
+}
+
+/* Convert Button Disabled State */
+.btn-convert-floating.disabled {
+  background: linear-gradient(135deg, #cbd3da, #a9b4bf) !important;
+  color: #7c8692 !important;
+  cursor: not-allowed;
+  opacity: 0.6;
+  filter: grayscale(1);
+}
+
+.btn-convert-floating.disabled:hover {
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.btn-convert-floating.disabled .change-indicator {
+  opacity: 0.5;
+}
+
+.btn-convert-floating.disabled .shortcut {
+  opacity: 0.5;
+}
+
+/* Convert Button Needs Conversion State */
+.btn-convert-floating.needs-conversion {
+  animation: pulse-convert 2s infinite;
+}
+
+@keyframes pulse-convert {
+  0%, 100% {
+    box-shadow: 0 4px 12px rgba(0, 188, 212, 0.3);
+  }
+  50% {
+    box-shadow: 0 4px 20px rgba(0, 188, 212, 0.6);
+  }
+}
+
+/* Editor Input - Simplified (no syntax highlighting overlay) */
+.editor-input {
+  position: relative;
+  flex: 1;
+  padding: 1.25rem;
+  border: none;
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', 'Consolas', 'courier new', monospace;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  resize: none;
+  background: #fafafa;
+  outline: none;
+  color: #1C1E21;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  overflow: auto;
+}
+
+.editor-input:focus {
+  background: white;
+}
+
+/* Loading placeholder styling */
+.output-placeholder {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #aaa;
+  font-style: italic;
+  cursor: default;
+}
+
+.editor.loading .output-placeholder {
+  animation: fade-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes fade-pulse {
+  0%, 100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+

@@ -14,19 +14,20 @@ interface EditorProps {
   onChange?: (value: string) => void;
   onCopy?: () => void;
   placeholder?: string;
+  loading?: boolean;
 }
 
-export function Editor({ mode, format, value, onChange, onCopy, placeholder }: EditorProps) {
+export function Editor({ mode, format, value, onChange, onCopy, placeholder, loading }: EditorProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const highlightRef = useRef<HTMLElement>(null);
 
-  // Syntax highlight for both input and output modes
+  // Syntax highlight for output only
   useEffect(() => {
-    if (value && highlightRef.current) {
+    if (mode === 'output' && value && highlightRef.current) {
       highlightRef.current.textContent = value;
       Prism.highlightElement(highlightRef.current);
     }
-  }, [value, format]);
+  }, [value, format, mode]);
 
   const getFormatLanguage = (fmt: Format): string => {
     if (fmt === 'xml') return 'markup';
@@ -41,7 +42,7 @@ export function Editor({ mode, format, value, onChange, onCopy, placeholder }: E
   };
 
   return (
-    <div className={`editor ${mode}-editor`}>
+    <div className={`editor ${mode}-editor ${loading ? 'loading' : ''}`}>
       {value && (
         <button 
           className="copy-button-floating" 
@@ -54,22 +55,14 @@ export function Editor({ mode, format, value, onChange, onCopy, placeholder }: E
       
       <div className={`editor-body ${mode === 'output' ? 'output-body' : ''}`}>
         {mode === 'input' && (
-          <>
-            <textarea
-              ref={textareaRef}
-              value={value}
-              onInput={(e) => onChange?.((e.target as HTMLTextAreaElement).value)}
-              placeholder={placeholder || `Enter your ${format.toUpperCase()} here...`}
-              spellcheck={false}
-              className="editor-input"
-            />
-            <pre className="editor-highlight" aria-hidden="true">
-              <code 
-                ref={highlightRef}
-                className={`language-${getFormatLanguage(format)}`}
-              />
-            </pre>
-          </>
+          <textarea
+            ref={textareaRef}
+            value={value}
+            onInput={(e) => onChange?.((e.target as HTMLTextAreaElement).value)}
+            placeholder={placeholder || `Enter your ${format.toUpperCase()} here...`}
+            spellcheck={false}
+            className="editor-input"
+          />
         )}
         
         {mode === 'output' && (
@@ -83,7 +76,7 @@ export function Editor({ mode, format, value, onChange, onCopy, placeholder }: E
               </pre>
             ) : (
               <div className="output-placeholder">
-                Output will appear here after conversion...
+                {loading ? 'Loading converter...' : 'Output will appear here after conversion...'}
               </div>
             )}
           </>

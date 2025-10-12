@@ -10,11 +10,13 @@ interface EditorPanelProps {
   onFormatChange: (format: Format) => void;
   onChange?: (value: string) => void;
   onCopy?: () => void;
+  loading?: boolean;
+  disabled?: boolean;
   
   // Input panel specific
   convertButton?: {
-    wasmLoaded: boolean;
-    hasChanges: boolean;
+    enabled: boolean;
+    needsConversion: boolean;
     shortcutText: string;
     onClick: () => void;
   };
@@ -36,6 +38,8 @@ export function EditorPanel({
   onFormatChange,
   onChange,
   onCopy,
+  loading,
+  disabled,
   convertButton,
   fromFormat,
   conversionOptions
@@ -46,21 +50,24 @@ export function EditorPanel({
 
   const headerLabel = mode === 'input' 
     ? 'Input' 
-    : fromFormat ? `From ${getFormatLabel(fromFormat)}` : 'Output';
+    : fromFormat ? `From ${getFormatLabel(fromFormat)} to:` : 'Output';
 
   return (
-    <div className={`editor-panel ${mode}-panel`}>
+    <div className={`editor-panel ${mode}-panel ${loading ? 'panel-loading' : ''}`}>
       <div className="editor-header">
         <div className="header-content">
-          <div className="header-label">{headerLabel}</div>
+          <div>
+            <span className="header-label">{headerLabel}</span>
+            {conversionOptions && (
+              <ConversionOptions {...conversionOptions} />
+            )}
+          </div>
           <FormatButtonGroup
             selectedFormat={format}
             onFormatChange={onFormatChange}
+            disabled={disabled || loading}
           />
         </div>
-        {conversionOptions && (
-          <ConversionOptions {...conversionOptions} />
-        )}
       </div>
 
       <Editor
@@ -69,17 +76,18 @@ export function EditorPanel({
         value={value}
         onChange={onChange}
         onCopy={onCopy}
+        loading={loading}
       />
 
       {convertButton && (
         <button 
           onClick={convertButton.onClick} 
-          disabled={!convertButton.wasmLoaded}
-          className={`btn-convert-floating ${convertButton.hasChanges ? 'has-changes' : ''}`}
+          disabled={!convertButton.enabled}
+          className={`btn-convert-floating ${convertButton.needsConversion ? 'needs-conversion' : ''} ${!convertButton.enabled ? 'disabled' : ''}`}
           title={`Convert (${convertButton.shortcutText})`}
         >
-          {convertButton.hasChanges && <span className="change-indicator">●</span>}
-          {convertButton.wasmLoaded ? 'Convert' : 'Loading...'}
+          {convertButton.needsConversion && <span className="change-indicator">●</span>}
+          Convert
           <span className="shortcut">{convertButton.shortcutText}</span>
         </button>
       )}
