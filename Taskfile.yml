@@ -88,6 +88,12 @@ tasks:
   # === Build Tasks ===
 
   build:
+    desc: "Build all project artifacts (CLI + WASM + Web)"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - task: build:all
+
+  build:cli:
     desc: "Build CLI binary (debug mode)"
     dir: "{{.TASKFILE_DIR}}"
     cmds:
@@ -132,6 +138,15 @@ tasks:
   # === Test Tasks ===
 
   test:
+    desc: "Run all automated tests"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - task: test:cargo
+      - task: test:shell
+      - task: web:test
+      - "echo '✓ All automated tests completed'"
+
+  test:cargo:
     desc: "Run all Rust tests"
     dir: "{{.TASKFILE_DIR}}"
     cmds:
@@ -166,9 +181,6 @@ tasks:
     dir: "{{.TASKFILE_DIR}}"
     cmds:
       - task: test
-      - task: test:shell
-      - task: web:test
-      - "echo '✓ All tests passed'"
 
   # === Quality Tasks ===
 
@@ -274,6 +286,15 @@ tasks:
       - "cargo doc --no-deps"
 
   # === Release Tasks ===
+
+  release:
+    desc: "Prepare release artifacts for CLI, WASM, and web"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - task: release:check
+      - task: npm:pack
+      - "echo '📦 WASM package tarball available in app/npm'"
+      - "echo 'CLI binaries in target/*/release and web assets in app/web/dist'"
 
   release:check:
     desc: "Check if ready for release"

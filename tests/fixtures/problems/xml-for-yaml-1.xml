@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- User profile data -->
+<root>
+    <name>Alice</name>
+    <age>30</age>
+    <hobbies type="list">
+        <s>reading</s>
+        <s>coding</s>
+        <s>hiking</s>
+    </hobbies>
+    <!-- Address information -->
+    <address>
+        <city>Wellington</city>
+        <country>New Zealand</country>
+    </address>
+    <root>
+        <name>Alice</name>
+        <age>30</age>
+        <hobbies type="list">
+            <s>reading</s>
+            <s>coding</s>
+            <s>hiking</s>
+        </hobbies>
+        <!-- Address information -->
+        <address>
+            <city>Wellington</city>
+            <country>New Zealand</country>
+        </address>
+    </root>
+</root>

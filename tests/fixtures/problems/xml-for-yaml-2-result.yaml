@@ -1,0 +1,20 @@
+# User profile data
+name: Alice
+age: 30
+hobbies:
+- reading
+- coding
+- hiking
+address:
+  city: Wellington
+  country: New Zealand
+rootx:
+  name: Alice
+  age: 30
+  hobbies:
+  - reading
+  - coding
+  - hiking
+  address:
+    city: Wellington
+    country: New Zealand

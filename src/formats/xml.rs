@@ -31,23 +31,32 @@ pub fn serialize_to_xml(
     let nl = if pretty { "\n" } else { "" };
     let mut output = format!("<?xml version=\"1.0\" encoding=\"UTF-8\"?>{}", nl);
 
-    // Determine root element name
-    let root = root_name.unwrap_or("root");
-
-    // Always wrap in root element
-    output.push_str(&format!("<{}>{}", root, nl));
-
-    // Serialize the object contents
+    // Determine root element based on content
     if let Value::Object(map) = value {
-        for (key, val) in map {
-            output.push_str(&serialize_element(key, val, 1, pretty)?);
+        if map.len() == 1 && root_name.is_none() {
+            // Single top-level key: use it as root element
+            let (key, val) = map.iter().next().unwrap();
+            output.push_str(&serialize_element(key, val, 0, pretty)?);
+        } else if map.is_empty() {
+            // Empty object: use <xml type="root"/>
+            output.push_str(&format!("<xml type=\"root\"/>{}", nl));
+        } else {
+            // Multiple top-level keys or explicit root_name: use <xml type="root"> wrapper
+            let root = root_name.unwrap_or("xml");
+            output.push_str(&format!("<{} type=\"root\">{}", root, nl));
+            for (key, val) in map {
+                output.push_str(&serialize_element(key, val, 1, pretty)?);
+            }
+            output.push_str(&format!("</{}>{}", root, nl));
         }
     } else {
-        // For non-object values, serialize as a single element
+        // Non-object value: wrap in <xml type="root"><value>...</value></xml>
+        let root = root_name.unwrap_or("xml");
+        output.push_str(&format!("<{} type=\"root\">{}", root, nl));
         output.push_str(&serialize_element("value", value, 1, pretty)?);
+        output.push_str(&format!("</{}>{}", root, nl));
     }
 
-    output.push_str(&format!("</{}>{}", root, nl));
     Ok(output)
 }
 
@@ -232,25 +241,32 @@ pub fn deserialize_from_xml(xml: &str) -> anyhow::Result<Value> {
 
     let mut stack: Vec<(String, Content, Option<String>)> = Vec::new();
     let mut root_obj = Map::new();
+    let mut document_root_name: Option<String> = None;
+    let mut skip_document_root = false;
 
     loop {
         match reader.read_event_into(&mut buf) {
             Ok(Event::Start(e)) => {
                 let name = String::from_utf8_lossy(e.name().as_ref()).to_string();
 
-                // Skip root element
-                if name == "root" {
-                    buf.clear();
-                    continue;
-                }
-
-                // Read type attribute if present (type="list" for oto-xml-lists)
+                // Read type attribute if present
                 let mut elem_type: Option<String> = None;
                 for attr in e.attributes().flatten() {
                     let key = String::from_utf8_lossy(attr.key.as_ref()).to_string();
                     let value = String::from_utf8_lossy(&attr.value).to_string();
                     if key == "type" {
                         elem_type = Some(value);
+                    }
+                }
+
+                // Handle document root element
+                if document_root_name.is_none() {
+                    document_root_name = Some(name.clone());
+                    // If document root has type="root", skip it (unwrap its children)
+                    if elem_type.as_deref() == Some("root") {
+                        skip_document_root = true;
+                        buf.clear();
+                        continue;
                     }
                 }
 
@@ -266,9 +282,6 @@ pub fn deserialize_from_xml(xml: &str) -> anyhow::Result<Value> {
             Ok(Event::Empty(e)) => {
                 // Self-closing tag
                 let name = String::from_utf8_lossy(e.name().as_ref()).to_string();
-                if name == "root" {
-                    continue;
-                }
 
                 let mut elem_type: Option<String> = None;
                 for attr in e.attributes().flatten() {
@@ -276,6 +289,15 @@ pub fn deserialize_from_xml(xml: &str) -> anyhow::Result<Value> {
                     let value = String::from_utf8_lossy(&attr.value).to_string();
                     if key == "type" {
                         elem_type = Some(value);
+                    }
+                }
+
+                // Handle document root element
+                if document_root_name.is_none() {
+                    document_root_name = Some(name.clone());
+                    // If document root has type="root", it's empty, return empty object
+                    if elem_type.as_deref() == Some("root") {
+                        return Ok(Value::Object(Map::new()));
                     }
                 }
 
@@ -316,8 +338,14 @@ pub fn deserialize_from_xml(xml: &str) -> anyhow::Result<Value> {
             Ok(Event::End(e)) => {
                 let name = String::from_utf8_lossy(e.name().as_ref()).to_string();
 
-                if name == "root" {
-                    break;
+                // Check if we're closing the document root element
+                if Some(&name) == document_root_name.as_ref() && stack.len() == 1 {
+                    // Closing document root
+                    if skip_document_root {
+                        // Document root had type="root", we've been collecting into root_obj
+                        break;
+                    }
+                    // Otherwise, continue to wrap the document root content
                 }
 
                 // Pop and process based on whether it had text or children
@@ -461,6 +489,9 @@ pub fn deserialize_from_xml(xml: &str) -> anyhow::Result<Value> {
         buf.clear();
     }
 
+    // Return result based on document root handling
+    // When skip_document_root is false, the document root element was processed
+    // normally and inserted into root_obj, so just return root_obj
     Ok(Value::Object(root_obj))
 }
 

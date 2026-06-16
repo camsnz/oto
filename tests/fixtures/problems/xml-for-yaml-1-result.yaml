@@ -1,0 +1,20 @@
+# User profile data
+name:
+- Alice
+- Alice
+age:
+- 30
+- 30
+hobbies:
+- reading
+- coding
+- hiking
+- - reading
+  - coding
+  - hiking
+# Address information
+address:
+- city: Wellington
+  country: New Zealand
+- city: Wellington
+  country: New Zealand

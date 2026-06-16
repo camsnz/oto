@@ -1,0 +1,125 @@
+name: pnpm
+full_name: pnpm
+tap: homebrew/core
+oldnames: []
+aliases:
+- pnpm@10
+versioned_formulae:
+- pnpm@9
+- pnpm@8
+desc: Fast, disk space efficient package manager
+license: MIT
+homepage: https://pnpm.io/
+versions:
+  stable: 10.18.3
+  head: null
+  bottle: true
+urls:
+  stable:
+    url: https://registry.npmjs.org/pnpm/-/pnpm-10.18.3.tgz
+    tag: null
+    revision: null
+    using: null
+    checksum: 797d0059bc5fc3356d79c681615a137c7b35e4efc03a4449a8a1abfcbcc4bdc7
+revision: 0
+version_scheme: 0
+compatibility_version: null
+autobump: true
+no_autobump_message: null
+skip_livecheck: false
+bottle:
+  stable:
+    rebuild: 0
+    root_url: https://ghcr.io/v2/homebrew/core
+    files:
+      arm64_tahoe:
+        cellar: :any
+        url: https://ghcr.io/v2/homebrew/core/pnpm/blobs/sha256:95d626e9adf3629b97c4568e4901bb4ef40b162bc6f75157c3012c3445162184
+        sha256: 95d626e9adf3629b97c4568e4901bb4ef40b162bc6f75157c3012c3445162184
+      arm64_sequoia:
+        cellar: :any
+        url: https://ghcr.io/v2/homebrew/core/pnpm/blobs/sha256:ad05eae9496623f76afb2aace862d3d3798501ae181e5aa7f42bb2041c01f1b7
+        sha256: ad05eae9496623f76afb2aace862d3d3798501ae181e5aa7f42bb2041c01f1b7
+      arm64_sonoma:
+        cellar: :any
+        url: https://ghcr.io/v2/homebrew/core/pnpm/blobs/sha256:ad05eae9496623f76afb2aace862d3d3798501ae181e5aa7f42bb2041c01f1b7
+        sha256: ad05eae9496623f76afb2aace862d3d3798501ae181e5aa7f42bb2041c01f1b7
+      sonoma:
+        cellar: :any
+        url: https://ghcr.io/v2/homebrew/core/pnpm/blobs/sha256:e17a63b425be5ec8696905fea1de64a1a78bb4a49574e6984c6c11d4293f2349
+        sha256: e17a63b425be5ec8696905fea1de64a1a78bb4a49574e6984c6c11d4293f2349
+      arm64_linux:
+        cellar: :any_skip_relocation
+        url: https://ghcr.io/v2/homebrew/core/pnpm/blobs/sha256:8a504723bae606bbb65c974dfede24c03bce3825f319b77346fc9fbb6ed907dc
+        sha256: 8a504723bae606bbb65c974dfede24c03bce3825f319b77346fc9fbb6ed907dc
+      x86_64_linux:
+        cellar: :any_skip_relocation
+        url: https://ghcr.io/v2/homebrew/core/pnpm/blobs/sha256:8a504723bae606bbb65c974dfede24c03bce3825f319b77346fc9fbb6ed907dc
+        sha256: 8a504723bae606bbb65c974dfede24c03bce3825f319b77346fc9fbb6ed907dc
+pour_bottle_only_if: null
+keg_only: false
+keg_only_reason: null
+options: []
+build_dependencies:
+- node
+dependencies: []
+test_dependencies:
+- node
+recommended_dependencies: []
+optional_dependencies: []
+uses_from_macos: []
+uses_from_macos_bounds: []
+requirements: []
+conflicts_with: []
+conflicts_with_reasons: []
+link_overwrite: []
+caveats: |
+  pnpm requires a Node installation to function. You can install one with:
+    brew install node
+installed: []
+linked_keg: null
+pinned: false
+outdated: false
+deprecated: false
+deprecation_date: null
+deprecation_reason: null
+deprecation_replacement_formula: null
+deprecation_replacement_cask: null
+disabled: false
+disable_date: null
+disable_reason: null
+disable_replacement_formula: null
+disable_replacement_cask: null
+post_install_defined: false
+service: null
+tap_git_head: f509403b3c48ab419eac89dda91d8f81b96796dd
+ruby_source_path: Formula/p/pnpm.rb
+ruby_source_checksum:
+  sha256: 5d8a7f6971d260032097b010d333a98210a72f60f6ac0c09a6888d8893e22ae8
+variations: {}
+analytics:
+  install:
+    30d:
+      pnpm: 38131
+      pnpm --HEAD: 92
+    90d:
+      pnpm: 89596
+      pnpm --HEAD: 216
+    365d:
+      pnpm: 312425
+      pnpm --HEAD: 768
+  install_on_request:
+    30d:
+      pnpm: 38045
+      pnpm --HEAD: 92
+    90d:
+      pnpm: 89369
+      pnpm --HEAD: 216
+    365d:
+      pnpm: 311277
+      pnpm --HEAD: 768
+  build_error:
+    30d:
+      pnpm: 0
+# pnpm.io/","versions":{"stable":"10.18.3","head":null,"bottle":true},"urls":{"stable":{"url":"https://registry.npmjs.org/pnpm/-/pnpm-10.18.3.tgz","tag":null,"revision":null,"using":null,"checksum":"797d0059bc5fc3356d79c681615a137c7b35e4efc03a4449a8a1abfcbcc4bdc7"}},"revision":0,"version_scheme":0,"compatibility_version":null,"autobump":true,"no_autobump_message":null,"skip_livecheck":false,"bottle":{"stable":{"rebuild":0,"root_url":"https://ghcr.io/v2/homebrew/core","files":{"arm64_tahoe":{"cellar":":any","url":"https://ghcr.io/v2/homebrew/core/pnpm/blobs/sha256:95d626e9adf3629b97c4568e4901bb4ef40b162bc6f75157c3012c3445162184","sha256":"95d626e9adf3629b97c4568e4901bb4ef40b162bc6f75157c3012c3445162184"},"arm64_sequoia":{"cellar":":any","url":"https://ghcr.io/v2/homebrew/core/pnpm/blobs/sha256:ad05eae9496623f76afb2aace862d3d3798501ae181e5aa7f42bb2041c01f1b7","sha256":"ad05eae9496623f76afb2aace862d3d3798501ae181e5aa7f42bb2041c01f1b7"},"arm64_sonoma":{"cellar":":any","url":"https://ghcr.io/v2/homebrew/core/pnpm/blobs/sha256:ad05eae9496623f76afb2aace862d3d3798501ae181e5aa7f42bb2041c01f1b7","sha256":"ad05eae9496623f76afb2aace862d3d3798501ae181e5aa7f42bb2041c01f1b7"},"sonoma":{"cellar":":any","url":"https://ghcr.io/v2/homebrew/core/pnpm/blobs/sha256:e17a63b425be5ec8696905fea1de64a1a78bb4a49574e6984c6c11d4293f2349","sha256":"e17a63b425be5ec8696905fea1de64a1a78bb4a49574e6984c6c11d4293f2349"},"arm64_linux":{"cellar":":any_skip_relocation","url":"https://ghcr.io/v2/homebrew/core/pnpm/blobs/sha256:8a504723bae606bbb65c974dfede24c03bce3825f319b77346fc9fbb6ed907dc","sha256":"8a504723bae606bbb65c974dfede24c03bce3825f319b77346fc9fbb6ed907dc"},"x86_64_linux":{"cellar":":any_skip_relocation","url":"https://ghcr.io/v2/homebrew/core/pnpm/blobs/sha256:8a504723bae606bbb65c974dfede24c03bce3825f319b77346fc9fbb6ed907dc","sha256":"8a504723bae606bbb65c974dfede24c03bce3825f319b77346fc9fbb6ed907dc"}}}},"pour_bottle_only_if":null,"keg_only":false,"keg_only_reason":null,"options":[],"build_dependencies":["node"],"dependencies":[],"test_dependencies":["node"],"recommended_dependencies":[],"optional_dependencies":[],"uses_from_macos":[],"uses_from_macos_bounds":[],"requirements":[],"conflicts_with":[],"conflicts_with_reasons":[],"link_overwrite":[],"caveats":"pnpm requires a Node installation to function. You can install one with:\n  brew install node\n","installed":[],"linked_keg":null,"pinned":false,"outdated":false,"deprecated":false,"deprecation_date":null,"deprecation_reason":null,"deprecation_replacement_formula":null,"deprecation_replacement_cask":null,"disabled":false,"disable_date":null,"disable_reason":null,"disable_replacement_formula":null,"disable_replacement_cask":null,"post_install_defined":false,"service":null,"tap_git_head":"f509403b3c48ab419eac89dda91d8f81b96796dd","ruby_source_path":"Formula/p/pnpm.rb","ruby_source_checksum":{"sha256":"5d8a7f6971d260032097b010d333a98210a72f60f6ac0c09a6888d8893e22ae8"},"variations":{},"analytics":{"install":{"30d":{"pnpm":38131,"pnpm --HEAD":92},"90d":{"pnpm":89596,"pnpm --HEAD":216},"365d":{"pnpm":312425,"pnpm --HEAD":768}},"install_on_request":{"30d":{"pnpm":38045,"pnpm --HEAD":92},"90d":{"pnpm":89369,"pnpm --HEAD":216},"365d":{"pnpm":311277,"pnpm --HEAD":768}},"build_error":{"30d":{"pnpm":0}}},
+generated_date: 2025-10-18
